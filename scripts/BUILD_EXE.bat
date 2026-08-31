@@ -15,6 +15,16 @@ echo Install requirements + pyinstaller...
 venv\Scripts\pip install -r requirements.txt
 venv\Scripts\pip install pyinstaller
 
+REM Install browser binary Playwright butuh (~115MB, mungkin timeout jika internet lambat)
+echo Install Chromium browser Playwright (butuhkan ~115MB, internet lambat bisa timeout)...
+venv\Scripts\playwright install chromium
+if errorlevel 1 (
+    echo PERINGATAN: playwright install chromium gagal/timeout.
+    echo Eksekusi manual nanti: venv\Scripts\playwright install chromium
+    echo Atau gunakan RUN_WINDOWS.bat (satu-klik tanpa exe).
+    pause
+)
+
 echo Bersihkan build lama...
 rmdir /s /q build 2>nul
 rmdir /s /q dist 2>nul

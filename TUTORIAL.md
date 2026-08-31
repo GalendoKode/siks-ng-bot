@@ -44,7 +44,10 @@ loguru==0.7.3
 rich==15.0.0
 tenacity==9.1.4
 pyyaml==6.0.3
+pyee==13.0.1
+greenlet==3.5.5
 ```
+**Catatan:** `playwright==1.62.0` butuh browser binary `Chromium` (~115MB). `RUN_WINDOWS.bat` / `BUILD_EXE.bat` auto jalankan `playwright install chromium` setelah install `requirements.txt`.
 
 ### Linux (dev)
 ```bash
@@ -76,13 +79,16 @@ pause
 3. Verifikasi manual: buka `http://127.0.0.1:9222/json/version` -> `{"Browser":"Chrome/150.0.7871.124",...}` = OK
 
 **Opsi B - One-Click `RUN_WINDOWS.bat` (Tanpa Build Exe):**
-- Double-click `windows\RUN_WINDOWS.bat` -> auto `venv` `pip install` `start_chrome.bat` `verifikasi port` `python main_new.py`
+- Double-click `windows\RUN_WINDOWS.bat` -> auto `venv`, install `requirements.txt`, install `Chromium browser Playwright` (~115MB, bisa timeout jika internet lambat), buka `Chrome port 9222`, verifikasi `python main_new.py`
+- Jika `playwright install chromium` timeout: ulangi manual `venv\Scripts\playwright install chromium`, atau pakai `RUN_WINDOWS.bat` sekali lagi (butuh koneksi internet stabil)
 - Cocok untuk yang tidak mau build `exe`.
 
 **Opsi C - Pakai `exe` Matang (Tanpa Install Python):**
 - Anda (creator) di Windows: `windows\BUILD_EXE.bat` double-click `~10 menit` -> `dist\SIKSNG_Bot_V2.exe` `~80MB`
+- `BUILD_EXE.bat` juga auto jalankan `playwright install chromium` (~115MB) sebelum build (butuh internet stabil)
 - ZIP ulang `windows\` + `dist\` -> upload Drive `SIKSNG_Bot_Windows_Matang.zip` `~90MB`
 - Subscriber: `start_chrome.bat` -> `dist\SIKSNG_Bot_V2.exe` double-click (butuh `VC Redist 2015-2022` jika `api-ms-win...dll missing` -> install `https://aka.ms/vs/17/release/vc_redist.x64.exe`)
+- **Catatan:** `exe` tetap butuh `Chromium browser` Playwright yang sudah terinstall; jika `playwright install chromium` gagal waktu build, subscriber perlu menjalankannya manual.
 
 Jika Chrome di `Program Files (x86)`, edit path di `.bat`.
 
@@ -203,7 +209,7 @@ Anggota: 42 rows, NIK 3207290801950001 AKTIF
 | Verifikasi Port | `powershell Invoke-WebRequest http://127.0.0.1:9222/json/version` | `curl http://127.0.0.1:9222/json/version` |
 
 **Kapan Buat .exe?**
-- `windows\BUILD_EXE.bat` double-click di Windows `~10 menit` `dist\SIKSNG_Bot_V2.exe` `~80MB` untuk subscriber tanpa Python. Linux tidak bisa build `exe` Windows (harus di Windows).
+- `windows\BUILD_EXE.bat` double-click di Windows `~10 menit` `dist\SIKSNG_Bot_V2.exe` `~80MB` (otomatis install `playwright chromium`). Linux tidak bisa build `exe` Windows (harus di Windows).
 
 ---
 
