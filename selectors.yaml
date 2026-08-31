@@ -1,0 +1,68 @@
+# Selectors SIKS-NG - Terpusat agar mudah update saat web berubah
+# V10 legacy comments disertakan untuk trace
+
+# Loading indicator (ROBOT_FINAL_V10.py:19)
+loading:
+  xpaths:
+    - "//*[contains(text(), 'memroses') or contains(text(), 'memuat')]"
+    - "//*[contains(text(), 'Loading') or contains(text(), 'loading')]"
+  timeout_ms: 15000
+
+# Tabel daftar warga - pagination (ROBOT_FINAL_V10.py:170, 241) - V2.1 NEW UI 2026: klik row bukan button
+table:
+  row_selector: "table tbody tr"
+  click_mode: "row"  # NEW: klik row langsung (tidak ada button View)
+  next_button_selectors:
+    - "button[title='Go to next page']"
+    - "button[aria-label='Go to next page']"
+    - "button:has-text('Next')"
+    - "button:has-text('>')"
+  detail_dialog_selector: "div.MuiDialog-root.MuiModal-root"  # NEW detail sekarang dialog modal
+
+# Header detail - NEW UI: dialog "Informasi Keluarga" (V10 obsolete)
+header:
+  dialog_selector: "div.MuiDialog-root.MuiModal-root"
+  no_kk:
+    - "//*[contains(text(), 'NO. KARTU KELUARGA')]/following::*[1]//p"
+    - "//*[contains(text(), 'NO. KARTU KELUARGA')]/parent::*//p"
+    - "text=NO. KARTU KELUARGA + p"
+  nama_kepala:
+    - "//*[contains(text(), 'KEPALA KELUARGA')]/following::*[1]//p"
+  alamat:
+    - "//*[contains(text(), 'ALAMAT')]/following::*[1]//p"
+    - "//span[contains(text(), 'ALAMAT')]/following::p[1]"
+  desil:
+    - "//*[contains(text(), 'NASIONAL')]/following::h4[1]"
+    - "//h6[contains(text(), 'NASIONAL')]/following::h4[1]"
+    - "//*[contains(text(), 'Peringkat Kesejahteraan')]/following::h4[1]"
+
+# Anggota keluarga - NEW UI: tiap anggota adalah MuiTableRow-hover dengan div Nama/Hubungan/NIK/Pekerjaan/Status
+anggota:
+  dialog_selector: "div.MuiDialog-root.MuiModal-root"
+  table_anchor_xpath: "//*[contains(text(), 'Anggota Keluarga')]/ancestor::div[contains(@class, 'MuiDialog')][1]//table"
+  table_anchor_fallbacks:
+    - "//*[contains(text(), 'Anggota Keluarga')]/following::table[1]"
+    - "//table[contains(@aria-label, 'modern table')]"
+  row_selector: "tbody tr.MuiTableRow-hover"
+  col_tag: "div"  # NEW tidak pakai th/td lagi, pakai div per field
+  hover_delay_ms: 300
+  nik_column_index: 0
+
+# Bansos tabs (ROBOT_FINAL_V10.py:39)
+bansos:
+  tab_role: "[role='tab']"
+  tab_keywords:
+    pkh: ["PKH", "KELUARGA HARAPAN"]
+    sembako: ["SEMBAKO", "BPNT"]
+    blt: ["BLT", "KESRA"]
+    pbi: ["PBI", "JKN"]
+    riwayat: ["RIWAYAT BANSOS", "BANSOS"]
+  tidak_ada_riwayat_xpath: "//*[contains(text(), 'Tidak Ada Riwayat')]"
+  table_row: "table tbody tr"
+  # kolom umum: 2=periode, 5=atas_nama, 6=nominal, 7=status (V10: cols[2],5,6,7)
+  # akan di-parse dinamis via header detection
+
+# Modal close (ROBOT_FINAL_V10.py:225)
+modal:
+  close_keys: ["Escape", "Escape"]
+  close_delay_ms: 300

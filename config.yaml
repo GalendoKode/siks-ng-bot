@@ -1,0 +1,28 @@
+# Config Bot SIKS-NG V2
+chrome:
+  port: 9222
+  cdp_url: "http://127.0.0.1:9222"
+  user_data_dir: "/tmp/siksng"
+
+bot:
+  delay_min: 0.8
+  delay_max: 2.0
+  retry_attempts: 3
+  timeout_loading: 15000
+  timeout_selector: 5000
+
+scrape:
+  max_pages: null  # null = semua halaman
+  output_dir: "./output"
+  logs_dir: "./logs"
+  backup_every: 10
+
+storage:
+  excel_filename: "DATA_WARGA_V2.xlsx"
+  excel_sheets:
+    - "Data Utama"
+    - "Anggota Keluarga"
+  csv_utama: "data_utama.csv"
+  csv_anggota: "anggota.csv"
+  state_file: "state.json"
+  db_file: "checkpoint.db"
