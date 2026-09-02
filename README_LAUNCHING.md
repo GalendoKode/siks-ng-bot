@@ -1,39 +1,124 @@
-# Launching Checklist - SIKS-NG Bot V2.2
+# Launching Checklist - SIKS-NG Bot V2.2 (Windows)
 
-**File utama:** `main_new.py` -> auto scrape semua rows (1170, 5000, berapapun) tanpa `--test` flag.
-- `config.yaml` `max_pages: null` = semua halaman, `backup_every: 10` (overwrite 1 file)
-- `main_new.py` tanpa flag: `max_i = jumlah_baris` (100/halaman) loop pagination `Go to next page` sampai disabled
-- **V2.2:** Jeda captcha per 100 row (`Sudah terexport 100 row ... pindahkan ... ENTER`) + halaman terakhir `<100` otomatis selesai
+## File Utama
 
-**Test:** `main_new.py --test20` hanya halaman 1, `main_new.py --test3` 3 KK, `main_new.py --resume` lanjut dari `state.json`.
+| File | Fungsi |
+|------|--------|
+| `main_new.py` | File utama bot - auto scrape semua rows (1170, 5000, berapapun) tanpa `--test` flag |
+| `src/` | Source (browser.py, parsers_v2.py, storage.py) |
+| `BUILD_EXE.bat` | Build `.exe` onefile (`dist\SIKSNG_Bot_V2.exe` ~80MB) |
+| `RUN_WINDOWS.bat` | One-click launch tanpa exe (venv + browser + bot) |
+| `start_chrome.bat` | Auto buka Chrome port 9222 + verifikasi |
+| `config.yaml` | Port 9222, delay 0.8-2s, backup overwrite |
+| `selectors.yaml` | Selector terpusat (edit jika web SIKS berubah tanpa rebuild) |
+| `requirements.txt` | `playwright==1.62.0`, `pandas`, `openpyxl`, dll |
 
-**Hasil:** `output/DATA_WARGA_V2_DDMMYYYY_HHMM_1170.xlsx` (2 sheet: Data Utama + Anggota) + `DATA_WARGA_V2_backup.xlsx` (1 file overwrite per halaman). `Total Bantuan Tahun Ini (Rp)` string + hover NIK 16 digit.
+**Hasil scrape:** `output/DATA_WARGA_V2_*.xlsx` (2 sheet: Data Utama + Anggota) + `DATA_WARGA_V2_backup.xlsx` (1 file overwrite per halaman). `Total Bantuan Tahun Ini (Rp)` string + hover NIK 16 digit.
 
----
-
-## Cara Pakai (Linux / Server)
-1. Pastikan `venv` ada: `python3 -m venv venv` + `pip install -r requirements.txt`
-2. Buka Chrome port 9222: `bash /home/kaper/DesaAI/SIKS-NG/start_chrome.sh` -> `curl http://127.0.0.1:9222/json/version` (harus `{"Browser":"Chrome/150..."}`)
-3. Di Chrome port 9222 login `https://siks.kemensos.go.id/data-bnba-dtsen` (2x CAPTCHA + OTP Telegram) -> `DTKS -> Data Warga -> Tabel Daftar` (100 rows `1-100 of 1170`)
-4. `venv/bin/python main_new.py` -> tekan `[ENTER]` -> bot jalan, jeda captcha per 100 row -> `ENTER` sampai halaman terakhir
-5. Hasil: `output/DATA_WARGA_V2_*.xlsx` (2 sheet)
+**V2.2 fitur:** Jeda captcha per 100 row + halaman terakhir `<100` otomatis selesai + `Skip row` jika dialog interceptor + `Tekan ENTER untuk keluar` di akhir.
 
 ---
 
 ## Step Build (untuk Creator / Anda)
-- `BUILD_EXE.bat` double-click di Windows ~10 menit -> `dist\SIKSNG_Bot_V2.exe` `~80MB` (otomatis `playwright install chromium`)
-- ZIP ulang `windows\` + `dist\` -> upload Drive `SIKSNG_Bot_Windows_Matang.zip` `~90MB`
-- `BUILD_EXE.bat` hanya men-bundle kode Python + `src/` + `config.yaml`/`selectors.yaml` (bukan browser binary)
+
+### 1. Persiapan
+- Pastikan Windows punya **Python 3.10+** (centang "Add to PATH" saat install)
+- Pastikan **internet stabil** (butuh download `Chromium browser` ~115MB)
+- Folder harus lengkap: `main_new.py`, `src/`, `config.yaml`, `selectors.yaml`, `requirements.txt`, `BUILD_EXE.bat`, `RUN_WINDOWS.bat`, `start_chrome.bat`
+
+### 2. Build Exe
+1. Double-click `BUILD_EXE.bat`
+2. Proses:
+   - Buat venv (jika belum)
+   - Install `requirements.txt` + `pyinstaller`
+   - **Auto install Chromium browser Playwright** (~115MB, internet stabil)
+   - Jika `playwright install chromium` gagal/timeout: ulangi manual `venv\Scripts\playwright install chromium`, atau jalankan `RUN_WINDOWS.bat` dulu lalu build lagi
+   - Build `dist\SIKSNG_Bot_V2.exe` (~80MB)
+3. Bersih otomatis: folder `build/` dan `dist/` lama dihapus, `SIKSNG_Bot_V2.spec` di-del
+4. Hasil: `dist\SIKSNG_Bot_V2.exe`
+
+### 3. Packaging untuk Distribusi
+ZIP file-file ini:
+```
+SIKSNG_Bot_Windows_Matang.zip (~90MB)
+├── dist\SIKSNG_Bot_V2.exe
+├── start_chrome.bat
+├── config.yaml
+├── selectors.yaml
+├── RUN_WINDOWS.bat
+├── README_LAUNCHING.md
+└── README_WINDOWS.md
+```
+Upload ke YouTube/Drive, beri link ke pengikut.
+
+---
+
+## Cara Pakai untuk Pengikut (Subscriber)
+
+### Opsi A - Pakai Exe (Recommended, Tanpa Python)
+1. Extract ZIP `SIKSNG_Bot_Windows_Matang.zip` ke `C:\SIKS-NG\`
+2. Double-click `start_chrome.bat`:
+   - Auto tutup Chrome lama, buka Chrome port 9222
+   - Verifikasi `http://127.0.0.1:9222/json/version` (harus `{"Browser":"Chrome/150..."}`)
+3. Di Chrome port 9222, login `https://siks.kemensos.go.id/data-bnba-dtsen` (2x CAPTCHA + OTP Telegram)
+4. Navigasi `DTKS -> Data Warga -> Tabel Daftar` sampai `100 rows 1–100 of 1170`
+5. Double-click `dist\SIKSNG_Bot_V2.exe`:
+   - `Tekan [ENTER] untuk MEMULAI`
+   - Bot auto scrape per baris + hover NIK 16 digit unmask
+   - **Jeda captcha per 100 row**: `Sudah terexport 100 row ... pindahkan ke halaman berikutnya ... [ENTER]`
+     - Klik `Go to next page` + selesaikan `captcha matematika` -> `ENTER`
+   - **Halaman terakhir `<100`**: auto selesai (`Halaman terakhir X row, selesai!`)
+   - `SELESAI! File: DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx`
+   - `Tekan [ENTER] untuk keluar`
+6. Hasil: `output\DATA_WARGA_V2_*.xlsx` (2 sheet)
+
+### Opsi B - Pakai RUN_WINDOWS.bat (Tanpa Build Exe)
+1. Extract ZIP, pastikan folder `venv/` ada
+2. Double-click `RUN_WINDOWS.bat`:
+   - Auto cek venv, install requirements, install Chromium browser (~115MB)
+   - Buka Chrome port 9222, verifikasi
+   - `Tekan [ENTER]` -> `venv\Scripts\python main_new.py` jalan
+3. Login manual di Chrome port 9222 (sama Opsi A)
+4. Ikuti prompt di terminal (sama Opsi A)
+
+### Catatan Penting
+- **Butuh internet stabil** untuk download Chromium browser (~115MB) saat first run
+- `VC Redist 2015-2022` diperlukan jika `api-ms-win-core-path-l1-1-0.dll missing` (install `https://aka.ms/vs/17/release/vc_redist.x64.exe`)
+- `selectors.yaml` bisa diedit pengikut jika web SIKS berubah tanpa rebuild exe
+- `config.yaml` bisa diedit (ubah port, delay, dll)
+- Jika `playwright install chromium` gagal: ulangi `RUN_WINDOWS.bat` atau `venv\Scripts\playwright install chromium` manual
 
 ---
 
 ## Troubleshooting
-| Masalah | Solusi |
-|---------|--------|
-| `ECONNREFUSED 127.0.0.1:9222` | Chrome belum `start_chrome.sh` -> `bash start_chrome.sh` |
-| `playwright install chromium timeout` | Ulangi `venv/bin/playwright install chromium` manual (internet stabil) |
-| `api-ms-win-core-path-l1-1-0.dll missing` | Install `VC_redist.x64.exe` https://aka.ms/vs/17/release/vc_redist.x64.exe |
-| Dialog count 0 | Belum login ke tabel `data-bnba-dtsen` |
-| NIK masih `****` | Cek `logs/dialog_sample.png` |
 
-**Next:** Upload `SIKSNG_Bot_Windows_V2.2_31082026.zip` / `SIKSNG_Bot_Windows_Matang.zip` ke YouTube + link.
+| Masalah | Penyebab | Solusi |
+|---------|----------|--------|
+| `ECONNREFUSED 127.0.0.1:9222` | Chrome belum `start_chrome.bat` | Double-click `start_chrome.bat`, tunggu `Chrome port OK` |
+| `playwright install chromium timeout` | Internet lambat | Ulangi `RUN_WINDOWS.bat` atau `venv\Scripts\playwright install chromium` |
+| `api-ms-win-core-path-l1-1-0.dll missing` | VC Redist belum install | Install `VC_redist.x64.exe` https://aka.ms/vs/17/release/vc_redist.x64.exe |
+| `Gagal klik row: dialog/interceptor` | Dialog peringatan web SIKS ("melebihi batas waktu") | Bot auto tutup dialog + retry. Jika masih gagal, skip row + log `Skip row` |
+| `Target page, context or browser has been closed` | Browser terputus | Tutup Chrome, jalankan `start_chrome.bat` lagi, login ulang |
+| `Dialog count 0` | Belum login ke tabel `data-bnba-dtsen` | Pastikan login sampai tabel `100 rows 1–100 of 1170` |
+| `NIK masih ****` | Hover NIK gagal | Cek `logs/error_click_*.png` |
+| Bot auto-close tanpa prompt | `input()` di akhir belum jalan | Pastikan `input("\nTekan [ENTER] untuk keluar...")` ada di `main_new.py` |
+| `Permintaan melebihi batas waktu` | Web SIKS rate-limit | Tunggu sebentar, jalankan lagi |
+| Exe tidak jalan | `Chromium browser` belum terinstall | Jalankan `RUN_WINDOWS.bat` dulu atau build ulang |
+
+---
+
+## Step Update (setiap ada perbaikan/fitur baru)
+
+1. Perbaiki `main_new.py` / `src/` di dev
+2. Salin `main_new.py`, `src/`, `config.yaml`, `selectors.yaml` ke folder `windows\`
+3. Hapus `dist\`, `build\`, `venv\` (opsional, biar fresh)
+4. Double-click `BUILD_EXE.bat` (pastikan `playwright install chromium` berhasil)
+5. ZIP ulang `dist\SIKSNG_Bot_V2.exe` + `start_chrome.bat` + `config.yaml` + `selectors.yaml` + `README_LAUNCHING.md`
+6. Upload ZIP baru ke YouTube/Drive, update link untuk pengikut
+
+---
+
+## Next: Upload YouTube
+- Upload `SIKSNG_Bot_Windows_Matang.zip` ke YouTube + link
+- Pengikut tinggal extract ZIP → `start_chrome.bat` → `dist\SIKSNG_Bot_V2.exe`
+- Tidak perlu install Python
