@@ -171,7 +171,6 @@ venv/bin/python main_new.py --resume
   - Sheet `Data Utama`: `No Urut, No KK (16 digit), Nama Kepala, NIK Kepala (16 digit), Alamat, Provinsi, Kabupaten, Kecamatan, Kelurahan, RT, RW, Desil, Total Bantuan Tahun Ini (Rp), Total Sembako (Rp), Total PKH (Rp), Bansos (DataGrid PBI/SEMBAKO/PKH)`
   - Sheet `Anggota Keluarga`: `No KK, Nama Kepala KK, NIK Anggota (16 digit hover), Nama Anggota, Hubungan Keluarga, Pekerjaan Utama, Status Keaktifan`
 - `output/DATA_WARGA_V2_backup.xlsx` (1 file overwrite tiap halaman, untuk resume jika crash)
-- `output/data_utama_31082026_0835_1170.csv` `anggota_31082026_0835_1170.csv` (utf-8-sig)
 - `logs/bot_YYYYMMDD.log` + `logs/error_click_*.png` jika row gagal
 
 Contoh 20 test V2.2:

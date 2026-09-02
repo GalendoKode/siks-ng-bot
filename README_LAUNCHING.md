@@ -7,7 +7,7 @@
 
 **Test:** `main_new.py --test20` hanya halaman 1, `main_new.py --test3` 3 KK, `main_new.py --resume` lanjut dari `state.json`.
 
-**Hasil:** `output/DATA_WARGA_V2_DDMMYYYY_HHMM_1170.xlsx` (2 sheet: Data Utama + Anggota) + `data_utama_*.csv` `anggota_*.csv` + `DATA_WARGA_V2_backup.xlsx` (1 file overwrite per halaman). `Total Bantuan Tahun Ini (Rp)` string + hover NIK 16 digit.
+**Hasil:** `output/DATA_WARGA_V2_DDMMYYYY_HHMM_1170.xlsx` (2 sheet: Data Utama + Anggota) + `DATA_WARGA_V2_backup.xlsx` (1 file overwrite per halaman). `Total Bantuan Tahun Ini (Rp)` string + hover NIK 16 digit.
 
 ---
 
@@ -16,7 +16,7 @@
 2. Buka Chrome port 9222: `bash /home/kaper/DesaAI/SIKS-NG/start_chrome.sh` -> `curl http://127.0.0.1:9222/json/version` (harus `{"Browser":"Chrome/150..."}`)
 3. Di Chrome port 9222 login `https://siks.kemensos.go.id/data-bnba-dtsen` (2x CAPTCHA + OTP Telegram) -> `DTKS -> Data Warga -> Tabel Daftar` (100 rows `1-100 of 1170`)
 4. `venv/bin/python main_new.py` -> tekan `[ENTER]` -> bot jalan, jeda captcha per 100 row -> `ENTER` sampai halaman terakhir
-5. Hasil: `output/DATA_WARGA_V2_*.xlsx` (2 sheet) + CSV (`Rp` string Total Bantuan)
+5. Hasil: `output/DATA_WARGA_V2_*.xlsx` (2 sheet)
 
 ---
 

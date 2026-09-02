@@ -22,7 +22,5 @@ storage:
   excel_sheets:
     - "Data Utama"
     - "Anggota Keluarga"
-  csv_utama: "data_utama.csv"
-  csv_anggota: "anggota.csv"
   state_file: "state.json"
   db_file: "checkpoint.db"

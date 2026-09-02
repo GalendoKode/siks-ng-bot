@@ -35,8 +35,6 @@ def save_output(hasil_utama, hasil_anggota, suffix=None, overwrite_backup=False)
     if overwrite_backup:
         # backup overwrite 1 file: DATA_WARGA_V2_backup.xlsx
         excel_path = f"{OUTPUT_DIR}/DATA_WARGA_V2_backup.xlsx"
-        csv_utama = f"{OUTPUT_DIR}/data_utama_backup.csv"
-        csv_anggota = f"{OUTPUT_DIR}/anggota_backup.csv"
     else:
         ts = suffix or datetime.now().strftime("%d%m%Y_%H%M")
         # suffix sudah include total rows jika dari main (misal 31082026_2253_100)
@@ -47,11 +45,7 @@ def save_output(hasil_utama, hasil_anggota, suffix=None, overwrite_backup=False)
         pd.DataFrame(hasil_utama).to_excel(writer, sheet_name=CFG["storage"]["excel_sheets"][0], index=False)
         pd.DataFrame(hasil_anggota).to_excel(writer, sheet_name=CFG["storage"]["excel_sheets"][1], index=False)
     print(f"[Storage] Excel: {excel_path}")
-
-    pd.DataFrame(hasil_utama).to_csv(csv_utama, index=False, encoding="utf-8-sig")
-    pd.DataFrame(hasil_anggota).to_csv(csv_anggota, index=False, encoding="utf-8-sig")
-    print(f"[Storage] CSV: {csv_utama}, {csv_anggota}")
-    return excel_path, csv_utama, csv_anggota
+    return excel_path
 
 def save_final_with_datetime(hasil_utama, hasil_anggota):
     # Penamaan final: DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx

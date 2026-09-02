@@ -204,6 +204,7 @@ async def main():
     save_final_with_datetime(hasil_utama, hasil_anggota)
     console.print("[bold green]SELESAI! File: DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx[/bold green]")
     await bm.disconnect()
+    input("\nTekan [ENTER] untuk keluar...")
 
 if __name__ == "__main__":
     asyncio.run(main())
