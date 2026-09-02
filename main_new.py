@@ -58,17 +58,20 @@ async def main():
             total_data_diambil += 1
             print(f"[{total_data_diambil}] ", end="")
 
-            # pastikan dialog tertutup sebelum klik row baru
-            dialog = page.locator(SEL["table"]["detail_dialog_selector"])
-            try:
-                if await dialog.count()>0 and await dialog.first.is_visible():
-                    await page.keyboard.press("Escape")
-                    await page.wait_for_timeout(1000)
-                    if await dialog.first.is_visible():
-                        await page.keyboard.press("Escape")
-                        await page.wait_for_timeout(1000)
-            except:
-                pass
+            # tutup semua dialog yang terbuka sebelum klik row (termasuk peringatan)
+            for _ in range(3):
+                try:
+                    semua_dialog = page.locator("div.MuiDialog-root.MuiModal-root")
+                    if await semua_dialog.count() > 0:
+                        for d in range(await semua_dialog.count()):
+                            if await semua_dialog.nth(d).is_visible():
+                                await page.keyboard.press("Escape")
+                                await page.wait_for_timeout(500)
+                        await page.mouse.click(10, 10)
+                        await page.wait_for_timeout(300)
+                except:
+                    pass
+            await page.wait_for_timeout(500)
 
             # row click (NEW UI tidak ada button)
             row = page.locator(SEL["table"]["row_selector"]).nth(i)
@@ -82,16 +85,28 @@ async def main():
                 await wait_loading_hidden(page, timeout=CFG["bot"]["timeout_loading"])
             except Exception as e:
                 logger.error(f"Gagal klik row {i}: {e}")
+                # jika dialog interceptor, tutup dan retry sekali
+                try:
+                    semua_dialog = page.locator("div.MuiDialog-root.MuiModal-root")
+                    if await semua_dialog.count() > 0:
+                        await page.keyboard.press("Escape")
+                        await page.wait_for_timeout(1000)
+                        await page.mouse.click(10, 10)
+                        await page.wait_for_timeout(500)
+                        await row.click(timeout=5000)
+                        await wait_loading_hidden(page, timeout=CFG["bot"]["timeout_loading"])
+                except:
+                    pass
                 try:
                     await page.screenshot(path=f"logs/error_click_{total_data_diambil}.png", timeout=5000)
                 except:
                     pass
-                # coba tutup dialog jika masih open
                 try:
                     await page.keyboard.press("Escape")
                     await page.wait_for_timeout(800)
                 except:
                     pass
+                console.print(f"[bold red]Skip row {i} (dialog/interceptor)[/bold red]")
                 continue
 
             # ambil header new
@@ -132,16 +147,19 @@ async def main():
             print("OK")
             hasil_utama.append(data_utama)
 
-            # close dialog ESC
-            await page.keyboard.press("Escape")
-            await page.wait_for_timeout(800)
-            # pastikan dialog hilang
-            try:
-                await dialog.first.wait_for(state="hidden", timeout=3000)
-            except:
-                # coba ESC lagi
-                await page.keyboard.press("Escape")
-                await page.wait_for_timeout(1000)
+            # close dialog ESC (semua dialog termasuk peringatan)
+            for _ in range(3):
+                try:
+                    semua_dialog = page.locator("div.MuiDialog-root.MuiModal-root")
+                    if await semua_dialog.count() > 0:
+                        for d in range(await semua_dialog.count()):
+                            if await semua_dialog.nth(d).is_visible():
+                                await page.keyboard.press("Escape")
+                                await page.wait_for_timeout(500)
+                        await page.mouse.click(10, 10)
+                        await page.wait_for_timeout(300)
+                except:
+                    pass
             await page.wait_for_timeout(random.randint(int(CFG["bot"]["delay_min"]*1000), int(CFG["bot"]["delay_max"]*1000)))
 
             save_checkpoint(halaman_ke, i+1, total_data_diambil)
@@ -188,14 +206,7 @@ async def main():
             pass
         # Prompt user untuk pindah halaman manual + captcha
         console.print(f"[bold green]Kalau mau lanjut silahkan pindahkan ke halaman berikutnya (selesaikan captcha) kalau sudah tekan [ENTER][/bold green]")
-        try:
-            # input blocking - butuh di-run di thread executor agar async
-            import concurrent.futures
-            loop = asyncio.get_running_loop()
-            with concurrent.futures.ThreadPoolExecutor() as pool:
-                await loop.run_in_executor(pool, input, "Tekan [ENTER] setelah pindah halaman + captcha selesai...")
-        except:
-            input("Tekan [ENTER] setelah pindah halaman + captcha selesai...")
+        input("Tekan [ENTER] setelah pindah halaman + captcha selesai...")
         # tunggu halaman baru load
         await page.wait_for_timeout(2000)
         await wait_loading_hidden(page)
