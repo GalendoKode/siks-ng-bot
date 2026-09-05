@@ -53,3 +53,27 @@ def save_final_with_datetime(hasil_utama, hasil_anggota):
     total = len(hasil_utama)
     suffix = f"{ts}_{total}"
     return save_output(hasil_utama, hasil_anggota, suffix=suffix)
+
+
+# ---------- Opsi 2: Verifikasi Komitmen PKH (V3.1) ----------
+
+def save_komitmen(hasil_pengurus, hasil_komponen, overwrite_backup=False, suffix=None):
+    """2 sheet: Data Pengurus (tabel) + Daftar Komponen PKH (detail per KK)."""
+    if overwrite_backup:
+        excel_path = f"{OUTPUT_DIR}/DATA_VERKOM_backup.xlsx"
+    else:
+        ts = suffix or datetime.now().strftime("%d%m%Y_%H%M")
+        excel_path = f"{OUTPUT_DIR}/DATA_VERKOM_{ts}.xlsx"
+    with pd.ExcelWriter(excel_path, engine="xlsxwriter") as writer:
+        pd.DataFrame(hasil_pengurus).to_excel(writer, sheet_name="Data Pengurus", index=False)
+        pd.DataFrame(hasil_komponen).to_excel(writer, sheet_name="Daftar Komponen PKH", index=False)
+    print(f"[Storage] Excel: {excel_path}")
+    return excel_path
+
+
+def save_final_komitmen(hasil_pengurus, hasil_komponen):
+    # Penamaan final: DATA_VERKOM_DDMMYYYY_HHMM_TOTAL.xlsx
+    ts = datetime.now().strftime("%d%m%Y_%H%M")
+    total = len(hasil_pengurus)
+    suffix = f"{ts}_{total}"
+    return save_komitmen(hasil_pengurus, hasil_komponen, suffix=suffix)

@@ -17,10 +17,28 @@ scrape:
   logs_dir: "./logs"
   backup_every: 10
 
+# Opsi 2 - Verifikasi Komitmen PKH (V3.1)
+komitmen:
+  url: "verifikasi-komitmen"
+  datagrid:
+    scroller: ".MuiDataGrid-virtualScroller"
+    row: ".MuiDataGrid-row"
+    pagination: ".MuiTablePagination-root"
+    next_page_btn: "Go to next page"
+  komponen:
+    dialog: ".MuiDialog-root"
+    table: "table.MuiTable-root"
+    detail_btn_in_bulan: "button[aria-label='detail']"
+    komponen_yang_dimodal: ["SEKOLAH", "LANSIA"]
+  laporan:
+    batal_btn: "button:has-text('Batal')"
+    simpan_btn: "button:has-text('Simpan')"
+
 storage:
   excel_filename: "DATA_WARGA_V2.xlsx"
   excel_sheets:
     - "Data Utama"
     - "Anggota Keluarga"
+  komitmen_filename: "DATA_VERKOM.xlsx"
   state_file: "state.json"
   db_file: "checkpoint.db"

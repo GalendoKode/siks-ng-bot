@@ -66,3 +66,31 @@ bansos:
 modal:
   close_keys: ["Escape", "Escape"]
   close_delay_ms: 300
+
+# Opsi 2 - Verifikasi Komitmen PKH (V3.1) - MUI DataGrid virtual scroll
+# Referensi live (2026-09): 243 rows, 10/halaman, tanpa captcha.
+# Scrollbar ganda: 1) scroller halaman (MuiBox-root) 2) .MuiDataGrid-virtualScroller
+verifikasi_komitmen:
+  url: "verifikasi-komitmen"
+  datagrid:
+    scroller: ".MuiDataGrid-virtualScroller"
+    row: ".MuiDataGrid-row"
+    cell: "[data-field='{field}']"
+    detail_btn: "button[aria-label='detail']"
+    verified_icon_index: 0       # tombol biru ke-0 = modal "Daftar Komponen PKH"
+    next_page_btn: "Go to next page"
+  komponen:
+    dialog: ".MuiDialog-root"
+    table: "table.MuiTable-root"
+    col_nik: 0
+    col_nama: 1
+    col_komponen: 2
+    col_bulan1: 3
+    col_bulan2: 4
+    col_bulan3: 5
+    col_status: 6
+    detail_btn_in_bulan: "button[aria-label='detail']"   # file_upload_icon di cell Bulan
+  laporan:
+    batal_btn: "button:has-text('Batal')"
+    tanggal_label: "Tanggal Kegiatan KPM"
+    status_komitmen_label: "Status Komitmen"
