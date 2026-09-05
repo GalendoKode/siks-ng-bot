@@ -2,7 +2,7 @@
 
 ## Deskripsi Proyek
 
-Bot otomatis scraping data kemasyarakatan dari website **SIKS-NG** (Sistem Informasi Kesejahteraan Sosial Next Generation) milik Kemensos RI — `https://siks.kemensos.go.id`. Bot mengambil seluruh data KK + Anggota + Bantuan (total bisa 1170, 5000, berapapun) secara otomatis via Chrome DevTools Protocol (CDP).
+Bot otomatis scraping data kemasyarakatan dari website **SIKS-NG** (Sistem Informasi Kesejahteraan Sosial Next Generation) milik Kemensos RI — `https://siks.kemensos.go.id`. **V3.1** punya 2 opsi scraping via menu (`[1]` Data Warga: seluruh KK + Anggota + Bantuan; `[2]` Verifikasi Komitmen PKH: `bnba-pendamping-verifikasi-komitmen` 243 row) secara otomatis via Chrome DevTools Protocol (CDP).
 
 ---
 
@@ -11,7 +11,7 @@ Bot otomatis scraping data kemasyarakatan dari website **SIKS-NG** (Sistem Infor
 ### 1. Python 3.12.3
 - **Bahasa pemrograman utama** seluruh bot
 - Digunakan untuk: logika scraping, parsing data, manipulasi Excel, checkpoint/resume, logika pagination
-- Python tidak perlu di-install pengikut jika pakai `dist\SIKSNG_Bot_V2.exe` (exe bundle)
+- Python tidak perlu di-install pengikut jika pakai `dist\SIKSNG_Bot_V3.exe` (exe bundle)
 
 ### 2. Playwright 1.62.0
 - **Library browser automation utama** (menggantikan Selenium V10 legacy)
@@ -21,6 +21,7 @@ Bot otomatis scraping data kemasyarakatan dari website **SIKS-NG** (Sistem Infor
   - **`row.click()`**: Mengklik baris tabel untuk membuka detail KK
   - **`page.keyboard.press("Escape")`**: Menutup dialog yang terbuka
   - **`page.hover()`**: Meng-hover NIK untuk mengungkap nilai penuh (unmask `3207290801******` → `3207290801950001`)
+  - **`page.mouse.wheel()` / scroll**: `scroll_datagrid_kumpulkan_rows()` memindai DataGrid virtual-scroll **vertikal + horizontal penuh** lalu menggabungkan baris unik (Opsi 2)
   - **`wait_loading_hidden()`**: Menunggu loading indicator hilang sebelum klik
 - Keunggulan vs Selenium:
   - Mendukung **asyncio** (non-blocking, lebih cepat)
@@ -47,7 +48,7 @@ Bot otomatis scraping data kemasyarakatan dari website **SIKS-NG** (Sistem Infor
 
 ### 5. PyInstaller
 - **Tool pembuat `.exe`** dari script Python
-- Menjadi `dist\SIKSNG_Bot_V2.exe` (~80MB, `--onefile`)
+- Menjadi `dist\SIKSNG_Bot_V3.exe` (~80MB, `--onefile`)
 - Bundle: `main_new.py` + `src/` + `playwright` + semua dependencies ke 1 file
 - `--add-data "config.yaml;."` + `--add-data "selectors.yaml;."` + `--add-data "src;src"` → eksternal, bisa diedit tanpa rebuild
 - **Catatan**: PyInstaller bundle **tidak** termasuk Chromium browser — browser diinstal via `playwright install chromium` terpisah
@@ -57,9 +58,12 @@ Bot otomatis scraping data kemasyarakatan dari website **SIKS-NG** (Sistem Infor
 - `pandas`: Menyusun DataFrame dari hasil scrape (2 sheet: Data Utama + Anggota Keluarga)
 - `openpyxl`: Engine baca/tulis `.xlsx`
 - `xlsxwriter`: Engine penulisan Excel dengan formatting (digunakan oleh `pd.ExcelWriter`)
-- Output: `output/DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx` (2 sheet)
+- Output Opsi 1: `output/DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx` (2 sheet)
   - Sheet 1: `Data Utama` (No KK, Nama, NIK, Alamat, Desil, Total Bantuan Tahun Ini Rp, Total Sembako Rp, Total PKH Rp, Bansos)
   - Sheet 2: `Anggota Keluarga` (No KK, Nama Kepala KK, NIK Anggota, Nama Anggota, Hubungan, Pekerjaan, Status)
+- Output Opsi 2: `output/DATA_VERKOM_DDMMYYYY_HHMM_TOTAL.xlsx` (2 sheet)
+  - Sheet 1: `Data Pengurus` (No Urut, NIK Pengurus, No KK, Nama, Kelurahan, Alamat, RT, RW, Status Verifikasi, Status Komitmen, Periode Bansos)
+  - Sheet 2: `Daftar Komponen PKH` (No KK, Nama Pengurus, NIK Penerima, Nama Penerima, Komponen, Bulan Ke-1/2/3, Status, Detail Heading/1/2, Status Komitmen, Tanggal Kegiatan, Catatan Laporan)
 
 ### 7. numpy 2.5.2
 - **Library komputasi numerik** (dependency pandas)
@@ -114,7 +118,8 @@ Bot otomatis scraping data kemasyarakatan dari website **SIKS-NG** (Sistem Infor
   chrome.port: 9222, cdp_url, user_data_dir
   bot.delay_min, delay_max, retry_attempts, timeout_loading, timeout_selector
   scrape.max_pages: null (semua halaman), output_dir, logs_dir, backup_every
-  storage.excel_filename, excel_sheets, state_file, db_file
+  komitmen.datagrid.scroller/row/pagination/next_page_btn; komponen.dialog/table/detail_btn_in_bulan/komponen_yang_dimodal; laporan.batal_btn/simpan_btn
+  storage.excel_filename, excel_sheets, komitmen_filename, state_file, db_file
   ```
 - `selectors.yaml`:
   ```yaml
@@ -123,6 +128,7 @@ Bot otomatis scraping data kemasyarakatan dari website **SIKS-NG** (Sistem Infor
   header.dialog_selector, desil.xpaths, total_bantuan selectors
   anggota.dialog_selector, row_selector, col_tag, hover_delay_ms
   bansos.tab_role, tab_keywords
+  verifikasi_komitmen.datagrid.scroller/row/cell/detail_btn/verified_icon_index/next_page_btn; komponen.col_nik..col_status; laporan.batal_btn
   modal.close_keys, close_delay_ms
   ```
 - **Keuntungan**: Jika web SIKS berubah, update `selectors.yaml` saja tanpa ubah kode Python
@@ -132,14 +138,17 @@ Bot otomatis scraping data kemasyarakatan dari website **SIKS-NG** (Sistem Infor
 ## Arsitektur Sistem
 
 ```
-main_new.py (entry point)
+main_new.py (entry point - dispatcher menu [1] Data Warga / [2] Verifikasi Komitmen / [0] Keluar)
 ├── config.yaml / selectors.yaml (konfigurasi)
 ├── src/
 │   ├── browser.py        → BrowserManager (connect_over_cdp ke Chrome 9222)
+│   ├── dialog.py         → tutup_semua_dialog, klik_dan_tunggu_modal, scroll_datagrid_kumpulkan_rows, info_pagination_datagrid, unmask_cell/unmask_text_element, first_row_id, klik_next_page
+│   ├── scraper_warga.py  → Opsi 1 (Data Warga: header + anggota + bansos, jeda captcha per 100)
+│   ├── scraper_komitmen.py → Opsi 2 (Verifikasi Komitmen: DataGrid scroll penuh, modal komponen, laporan SEKOLAH/LANSIA, auto next page)
 │   ├── parsers_v2.py     → ambil_data_header_new(), ambil_anggota_keluarga_new(), ambil_bansos_dialog(), wait_loading_hidden()
-│   └── storage.py        → save_output(), save_checkpoint(), load_checkpoint(), save_final_with_datetime()
+│   └── storage.py        → save_output(), save_checkpoint(), load_checkpoint(), save_final_with_datetime(), save_komitmen(), save_final_komitmen()
 ├── logs/                 → bot_YYYYMMDD.log, error_click_*.png
-├── output/               → DATA_WARGA_V2_*.xlsx (2 sheet), data_utama_*.csv, anggota_*.csv, DATA_WARGA_V2_backup.xlsx, checkpoint.db, state.json
+├── output/               → DATA_WARGA_V2_*.xlsx, DATA_VERKOM_*.xlsx, *_backup.xlsx, checkpoint.db, state.json
 └── venv/                 → Python environment (requirements.txt)
 ```
 
@@ -147,21 +156,17 @@ main_new.py (entry point)
 
 ## Alur Kerja Bot
 
-1. **Start**: `main_new.py` → `BrowserManager.connect()` → connect_over_cdp ke Chrome port 9222
-2. **Input**: Pengguna tekan `[ENTER]` untuk memulai
-3. **Loop pagination**:
-   - Baca `table tbody tr` → jumlah baris per halaman
-   - Untuk setiap baris:
-     - Tutup semua dialog (`MuiDialog-root.MuiModal-root`)
-     - Klik row → dialog detail muncul (`MuiDialog-root`)
-     - `ambil_data_header_new()` → header dialog (Nama KK, No KK, Alamat, Desil, Total Bantuan, dll)
-     - `ambil_anggota_keluarga_new()` → anggota keluarga (hover NIK unmask)
-     - `ambil_bansos_dialog()` → DataGrid bansos (PBI/SEMBAKO/PKH)
-     - Tutup dialog, jeda delay random
-     - `save_checkpoint()` → simpan progress
-   - Jika halaman terakhir (`jumlah_baris < 100`): selesai
-   - Jika bukan halaman terakhir: prompt pindah halaman + captcha → `ENTER`
-4. **Final**: `save_final_with_datetime()` → `DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx` + `input("Tekan ENTER untuk keluar")`
+1. **Start**: `main_new.py` → menu `[1]` Data Warga / `[2]` Verifikasi Komitmen / `[0]` Keluar (`--opsi1`/`--opsi2`/`--test3`/`--test20` bypass menu)
+2. **Input**: Pengguna tekan `[ENTER]` untuk memulai (kecuali mode test)
+3. **Opsi 1 - Data Warga**:
+   - Baca `table tbody tr` → jumlah baris per halaman; untuk setiap baris: tutup dialog, klik row → dialog detail, `ambil_data_header_new()`, `ambil_anggota_keluarga_new()` (hover NIK unmask), `ambil_bansos_dialog()`, tutup dialog, `save_checkpoint()`
+   - Jika halaman terakhir (`jumlah_baris < 100`): selesai; jika tidak: prompt pindah halaman + captcha → `ENTER`
+4. **Opsi 2 - Verifikasi Komitmen**:
+   - `scroll_datagrid_kumpulkan_rows()` → kumpulkan 10 baris (scroll vertikal + horizontal penuh)
+   - Tiap baris: unmask NIK/NoKK (hover) + 11 kolom (termasuk `STATUS VERIFIKASI`/`STATUS KOMITMEN`/`PERIODE BANSOS` di kanan)
+   - Klik ikon detail → modal `Daftar Komponen PKH No KK` → komponen `SEKOLAH`/`LANSIA` → buka `Form Upload Laporan` (Bulan Ke-1) → baca Data Sekolah/kelas + Status + Tanggal + Catatan → **Batal**
+   - Auto next page: `klik_next_page` (fallback JS click) → verifikasi footer & `first_row_id` benar-benar berpindah → halaman berpindah tanpa captcha
+5. **Final**: file `DATA_WARGA_V2_*` atau `DATA_VERKOM_*` via `save_final_*` + `input("Tekan ENTER untuk keluar")`
 
 ---
 
@@ -188,8 +193,11 @@ SIKS-NG/                          # Root (Linux/dev)
 ├── src/                          # Source modules
 │   ├── __init__.py
 │   ├── browser.py                # BrowserManager (CDP connect)
+│   ├── dialog.py                 # Helper dialog/DataGrid/unmask/pagination (V3.1)
+│   ├── scraper_warga.py          # Opsi 1 Data Warga (V3.1)
+│   ├── scraper_komitmen.py       # Opsi 2 Verifikasi Komitmen (V3.1)
 │   ├── parsers_v2.py             # Parser dialog row-click
-│   └── storage.py                # Excel/CSV/checkpoint
+│   └── storage.py                # Excel/CSV/checkpoint (+ save_komitmen)
 ├── scripts/                      # Helper build
 │   ├── BUILD_EXE.bat             # Build .exe Windows
 │   ├── start_chrome.bat          # Helper Chrome Windows
@@ -220,7 +228,7 @@ SIKS-NG/                          # Root (Linux/dev)
 - `bash start_chrome.sh` (buka Chrome port 9222)
 
 ### Windows (Pengikut)
-- **Exe**: `dist\SIKSNG_Bot_V2.exe` (PyInstaller `--onefile`) + `start_chrome.bat` + `config.yaml` + `selectors.yaml`
+- **Exe**: `dist\SIKSNG_Bot_V3.exe` (PyInstaller `--onefile`) + `start_chrome.bat` + `config.yaml` + `selectors.yaml`
 - **RUN_WINDOWS.bat**: venv + `python main_new.py` (tanpa exe)
 - ZIP: `SIKSNG_Bot_Windows_Matang.zip` (~90MB dengan exe, ~5MB tanpa exe)
 
@@ -232,12 +240,14 @@ SIKS-NG/                          # Root (Linux/dev)
 - **Playwright docs**: `https://playwright.dev/python/`
 - **Chrome CDP**: `http://127.0.0.1:9222/json/version`
 - **SIKS-NG website**: `https://siks.kemensos.go.id`
-- **Target halaman**: `/data-bnba-dtsen` → DTKS → Data Warga → Tabel Daftar
+- **Target halaman Opsi 1**: `/data-bnba-dtsen` → DTKS → Data Warga → Tabel Daftar
+- **Target halaman Opsi 2**: `/pkh/bnba-pendamping-verifikasi-komitmen` → tabel verifikasi komitmen
 
 ---
 
 ## Versi
 
+- **V3.1** (5 September 2026): Menu opsi `[1]` Data Warga / `[2]` Verifikasi Komitmen PKH / `[0]` Keluar; Opsi 2 (DataGrid scroll vertikal+horizontal penuh, unmask NIK/NoKK hover, modal komponen + laporan SEKOLAH/LANSIA via Batal, auto next page tanpa captcha dengan verifikasi halaman); modul baru `dialog.py`, `scraper_warga.py`, `scraper_komitmen.py`; output `DATA_VERKOM_*.xlsx` (2 sheet)
 - **V2.2** (31 Agustus 2026): Dialog row-click (`MuiDialog-root`), hover NIK 16 digit, Total Bantuan Tahun Ini Rp card, jeda captcha per 100 row + halaman terakhir auto selesai, export 1 file `DDMMYYYY_HHMM_TOTAL.xlsx`, 1 backup overwrite, `Skip row` dialog interceptor, `input()` pause di akhir
 - **V2.1** (30 Agustus 2026): Dialog row-click, row click mode
 - **V1.0**: Legacy Selenium (`ROBOT_FINAL_V10.py`) — obsolete

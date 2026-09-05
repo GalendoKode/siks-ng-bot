@@ -1,18 +1,17 @@
-# Tutorial Bot SIKS-NG V2.2 - Dari Nol Sampai Launching
+# Tutorial Bot SIKS-NG V3.1 - Dari Nol Sampai Launching
 
-> **V2.2 Update 31 Agustus 2026** - Bot auto ambil **semua data** KK + Anggota + Bantuan (total 1170, 5000, berapapun) via Chrome Port `9222`. **Jeda captcha per halaman** + **Total Bantuan Tahun Ini** + **Export 1 file final**.
+> **V3.1 Update 5 September 2026** - Menu opsi: `[1] Data Warga (KK + Anggota + Bantuan)` + `[2] Verifikasi Komitmen PKH` (`bnba-pendamping-verifikasi-komitmen`) via Chrome Port `9222`. **Opsi 2 auto next page tanpa captcha** (scroll tabel penuh dulu → klik next → verifikasi berpindah). Opsi 1 tetap jeda captcha per halaman.
 
 ## File Mana Yang Dijalankan?
 
 | File | Fungsi |
 |------|--------|
-| **`main_new.py`** | **FILE UTAMA LAUNCHING** - scrape semua data. Auto `100 rows/halaman` `1–100 of 1170` sampai halaman terakhir `70 rows`. |
-| `main_new.py --test3` | Test 3 KK saja (cepat cek NIK 16 digit) |
-| `main_new.py --test20` | Test 20 KK halaman 1 |
-| `main_new.py --resume` | Resume jika mati lampu/error (`output/state.json`) |
-| `ROBOT_FINAL_V10.py` | **OBSOLETE** Selenium web lama |
+| **`main_new.py`** | **FILE UTAMA** - tampilkan menu: `[1]` Data Warga, `[2]` Verifikasi Komitmen PKH, `[0]` Keluar |
+| `main_new.py --opsi2` atau `--komitmen` | Langsung Opsi 2 tanpa menu |
+| `main_new.py --test3 [--opsi2]` | Test 3 row (default Opsi 1, dengan `--opsi2` = Opsi 2) |
+| `main_new.py --test20 [--opsi2]` | Test 20 row (Opsi 2 = 20 row melewati batas halaman) |
+| `main_new.py --resume` | Resume Opsi 1 jika mati lampu/error (`output/state.json`) |
 | `main.py` | Legacy V2.0 obsolete |
-| `inspector.py` | Opsional audit selector jika web berubah |
 | `start_chrome.sh` / `start_chrome.bat` | Helper auto buka Chrome port 9222 |
 
 ---
@@ -111,49 +110,61 @@ curl http://127.0.0.1:9222/json/version
 
 1. Di **Chrome port 9222** yang baru terbuka, buka `https://siks.kemensos.go.id/data-bnba-dtsen`
 2. Login `CAPTCHA 1` + `CAPTCHA 2` + `OTP Telegram` **manual**
-3. Navigasi `DTKS -> Data Warga -> Tabel Daftar (semua data)` sampai tabel `NO. KARTU KELUARGA | KEPALA KELUARGA | ALAMAT | DESIL | STATUS` `100 rows` `1–100 of 1170`
+3. Ke halaman tujuan:
+   - **Opsi 1:** `DTKS -> Data Warga -> Tabel Daftar (semua data)` sampai tabel `NO. KARTU KELUARGA | KEPALA KELUARGA | ALAMAT | DESIL | STATUS` `100 rows` `1–100 of 1170`
+   - **Opsi 2:** `pkh -> bnba-pendamping-verifikasi-komitmen` sampai tabel `NAMA PENGURUS | NO KK | KELURAHAN ...` `1–10 of 243`
 4. Jangan tutup Chrome, biarkan open selama bot jalan.
 
 ---
 
 ## Langkah 4 - Jalankan Bot
 
+### Menu Utama V3.1
+```bat
+:: Windows
+venv\Scripts\python main_new.py
+:: Linux
+venv/bin/python main_new.py
+::
+:: Tampil menu:
+::   [1] Data Warga (KK + Anggota + Bantuan)
+::   [2] Verifikasi Komitmen PKH
+::   [0] Keluar
+:: Pilih 1 atau 2 lalu ENTER.
+```
+
 ### Test Dulu (Recommended)
 ```bat
-:: Windows windows\ folder
-windows\venv\Scripts\python windows\main_new.py --test3
-:: Output: windows\output\DATA_WARGA_V2_TEST3.xlsx (3 KK)
+:: Test Opsi 1 (Data Warga) - 3 & 20 KK
+venv\Scripts\python main_new.py --test3
+venv\Scripts\python main_new.py --test20
 
-:: Linux
-venv/bin/python main_new.py --test3
-venv/bin/python main_new.py --test20  # 20 KK halaman 1
+:: Test Opsi 2 (Verifikasi Komitmen) - 3 & 20 row (20 = 2 halaman)
+venv\Scripts\python main_new.py --test3 --opsi2
+venv\Scripts\python main_new.py --test20 --opsi2
+:: Output Opsi 2: output\DATA_VERKOM_TEST.xlsx (saat --test) & output\DATA_VERKOM_..._20.xlsx
 ```
 
-### Launching Full Auto Semua Data (1170, 5000, berapapun) - V2.2 Jeda Captcha
+## Opsi 1 - Data Warga (KK + Anggota + Bantuan) - V2.2 Jeda Captcha
 
-**Windows:**
-```bat
-:: Via venv (tanpa exe)
-venv\Scripts\python main_new.py
-:: Via exe matang
-dist\SIKSNG_Bot_V2.exe
-```
-
-**Linux:**
-```bash
-venv/bin/python main_new.py
-# atau
-./venv/bin/python main_new.py --test20
-```
-
-**Alur V2.2:**
+**Alur Opsi 1:**
 - Prompt `Tekan [ENTER] untuk MEMULAI` -> `Enter`
 - Loop: `Halaman 1 (100 data) [1] YAYAT HIDAYAT (Desil 1) -> (3 anggota).. Bansos..OK` tiap row `0.8-2s` + hover NIK unmask `3207290801****** -> 3207290801950001`
 - **Tiap 100 row (1 halaman) selesai:** Backup overwrite `output/DATA_WARGA_V2_backup.xlsx` (1 file, bukan banyak `backup_10`)
 - **Jeda Captcha:** `Sudah terexport 100 row di halaman 1 ... kalau mau lanjut silahkan pindahkan ke halaman berikutnya (selesaikan captcha matematika) kalau sudah tekan [ENTER]` -> Anda klik `Go to next page` + selesaikan `captcha pengurangan/penambahan` -> `ENTER` -> lanjut `Halaman 2`
 - **Halaman terakhir <100 (misal 70):** `Halaman terakhir 70 row, selesai!` `break` -> `SELESAI! File: DATA_WARGA_V2_31082026_0835_1170.xlsx`
 
-**Auto pagination:** `Rows per page: 100` `1–100 of 1170` auto detect `jumlah_baris <100` atau `next disabled`. Tidak perlu set `max_pages`, `config.yaml` `max_pages: null`.
+**Auto pagination Opsi 1:** `Rows per page: 100` `1–100 of 1170` auto detect `jumlah_baris <100` atau `next disabled`. Tidak perlu set `max_pages`, `config.yaml` `max_pages: null`.
+
+## Opsi 2 - Verifikasi Komitmen PKH (V3.1, Auto Next Page Tanpa Captcha)
+
+**Alur Opsi 2:**
+- Prompt `Tekan [ENTER] untuk MEMULAI` -> `Enter` (skip prompt saat `--test`)
+- Loop: `Halaman 1` -> scroll tabel **vertikal + horizontal penuh** (untuk kolom tersembunyi `STATUS VERIFIKASI`, `STATUS KOMITMEN`, `PERIODE BANSOS`) -> kumpulkan 10 row
+- Tiap row: unmask `NIK/NoKK` via hover, baca 11 kolom -> buka modal `Daftar Komponen PKH No KK` -> tambah komponen `SEKOLAH` & `LANSIA` -> buka `Form Upload Laporan Komponen ...` (Bulan Ke-1) -> baca `Data Sekolah`/kelas + `Status Komitmen` + `Tanggal Kegiatan` + `Catatan` -> **Batal** (tidak pernah Simpan)
+- **Auto next page:** setelah tabel ke-scroll habis, klik `Go to next page` tanpa captcha, **verifikasi footer & baris pertama benar-benar berpindah** (robust terhadap loading DataGrid)
+- Setiap halaman: backup overwrite `output/DATA_VERKOM_backup.xlsx`
+- **Selesai:** `DATA_VERKOM_DDMMYYYY_HHMM_TOTAL.xlsx` (Sheet `Data Pengurus` + `Daftar Komponen PKH`)
 
 ### Jika Mati Lampu / Error Web
 ```bash
@@ -165,18 +176,25 @@ venv/bin/python main_new.py --resume
 
 ---
 
-## Langkah 5 - Ambil Hasil - V2.2 Export 1 File
+## Langkah 5 - Ambil Hasil - Export 1 File Final
 
-- `output/DATA_WARGA_V2_31082026_0835_1170.xlsx` (contoh `DDMMYYYY_HHMM_TOTAL`) - **1 file final** (bukan banyak `backup_10`)
+**Opsi 1 (Data Warga):**
+- `output/DATA_WARGA_V2_31082026_0835_1170.xlsx` (contoh `DDMMYYYY_HHMM_TOTAL`) - **1 file final**
   - Sheet `Data Utama`: `No Urut, No KK (16 digit), Nama Kepala, NIK Kepala (16 digit), Alamat, Provinsi, Kabupaten, Kecamatan, Kelurahan, RT, RW, Desil, Total Bantuan Tahun Ini (Rp), Total Sembako (Rp), Total PKH (Rp), Bansos (DataGrid PBI/SEMBAKO/PKH)`
   - Sheet `Anggota Keluarga`: `No KK, Nama Kepala KK, NIK Anggota (16 digit hover), Nama Anggota, Hubungan Keluarga, Pekerjaan Utama, Status Keaktifan`
 - `output/DATA_WARGA_V2_backup.xlsx` (1 file overwrite tiap halaman, untuk resume jika crash)
+
+**Opsi 2 (Verifikasi Komitmen PKH):**
+- `output/DATA_VERKOM_DDMMYYYY_HHMM_TOTAL.xlsx` - file final
+  - Sheet `Data Pengurus`: `No Urut, NIK Pengurus, No KK, Nama Pengurus, Kelurahan, Alamat, RT, RW, Status Verifikasi, Status Komitmen, Periode Bansos`
+  - Sheet `Daftar Komponen PKH`: `No KK, Nama Pengurus, NIK Penerima, Nama Penerima, Komponen, Bulan Ke-1/2/3, Status, Detail Heading (mis. Data Sekolah), Detail 1 (Nama Sekolah), Detail 2 (Kelas), Status Komitmen, Tanggal Kegiatan, Catatan Laporan`
+- `output/DATA_VERKOM_backup.xlsx` (1 file overwrite tiap halaman)
 - `logs/bot_YYYYMMDD.log` + `logs/error_click_*.png` jika row gagal
 
-Contoh 20 test V2.2:
+Contoh 20 test Opsi 2:
 ```
-YAYAT HIDAYAT Desil 1 Rp 0 | KUSMANA Desil 1 Rp 1.800.000 Sembako | IIM JAELANI Rp 1.725.000 (600k Sembako + 1.125k PKH)
-Anggota: 42 rows, NIK 3207290801950001 AKTIF
+ARMI | NARMI | NINDI ... (10/halaman, auto next) ...
+Detail SEKOLAH: Data Sekolah / SMP AL MUTTAQIN / Kelas 7 | Tanggal 01/08/2026
 ```
 
 ---
@@ -212,18 +230,19 @@ Anggota: 42 rows, NIK 3207290801950001 AKTIF
 
 ---
 
-## Checklist Launching V2.2 Beres
+## Checklist V3.1
 
 - [x] `venv` `requirements.txt 1.62.0` `Chrome 150`
 - [x] `start_chrome.bat/sh` helper port 9222 + verifikasi
-- [x] `main_new.py` row-click dialog `MuiDialog-root` + hover NIK 16 digit
-- [x] `Total Bantuan Tahun Ini Rp` card `Sembako` `PKH` string
-- [x] Jeda captcha per 100 `Sudah terexport 100 row ... pindahkan ... ENTER` + halaman terakhir `70 row`
-- [x] Export 1 file `DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx` + 1 backup overwrite `DATA_WARGA_V2_backup.xlsx`
+- [x] Menu `[1]` Data Warga / `[2]` Verifikasi Komitmen / `[0]` Keluar (`main_new.py`)
+- [x] Opsi 2: scroll DataGrid vertikal+horizontal penuh + unmask NIK/NoKK hover
+- [x] Opsi 2: modal `Daftar Komponen PKH` + laporan SEKOLAH/LANSIA (Batal, tidak Simpan)
+- [x] Opsi 2: auto next page tanpa captcha + verifikasi halaman berpindah (`--test20` = 2 halaman sukses)
+- [x] Opsi 1: jeda captcha per 100 + export 1 file `DATA_WARGA_V2_...TOTAL.xlsx` + backup overwrite
+- [x] Opsi 2: export `DATA_VERKOM_...TOTAL.xlsx` (2 sheet) + backup overwrite
 - [x] `windows\` `RUN_WINDOWS.bat` `BUILD_EXE.bat` siap upload YouTube
-- [x] `TUTORIAL.md` V2.2 ini
 
-Jalankan `main_new.py` tanpa flag untuk launching full `1170`/`5000`!
+Jalankan `main_new.py` tanpa flag lalu pilih opsi untuk launching full!
 
 ### Cara Buka Chrome di Dev Linux
 ```bash
