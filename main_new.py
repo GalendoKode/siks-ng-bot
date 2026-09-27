@@ -1,10 +1,11 @@
-"""Main Bot SIKS-NG V3.1 - Dispatcher + Menu Opsi.
+"""Main Bot SIKS-NG V3.2 - Dispatcher + Menu Opsi.
 
  [1] Data Warga (DTKS Data Warga: KK + Anggota + Bantuan)
  [2] Verifikasi Komitmen PKH (bnba-pendamping-verifikasi-komitmen)
+ [3] Riwayat Bansos (data-bnba-dtsen: KK + riwayat per program)
  [0] Keluar
 
-Flag test: --test3 / --test20 + --opsi2 (tanpa menu) untuk uji cepat.
+Flag test: --test3 / --test20 + --opsi2/--opsi3 (tanpa menu) untuk uji cepat.
 """
 import asyncio
 import sys
@@ -21,27 +22,35 @@ def pilih_menu():
         return 1
     if "--opsi2" in argv or "--komitmen" in argv:
         return 2
+    if "--opsi3" in argv or "--riwayat" in argv:
+        return 3
     console.print("\n[bold cyan]==============================[/bold cyan]")
-    console.print("[bold cyan]  ROBOT SIKS-NG V3.1[/bold cyan]")
+    console.print("[bold cyan]  ROBOT SIKS-NG V3.2[/bold cyan]")
     console.print("[bold cyan]==============================[/bold cyan]")
     console.print("[bold green]Pilih Opsi Scraping:[/bold green]")
     console.print("  [1] Data Warga (KK + Anggota + Bantuan)")
     console.print("  [2] Verifikasi Komitmen PKH")
+    console.print("  [3] Riwayat Bansos (KK + riwayat per program)")
     console.print("  [0] Keluar")
     while True:
         try:
-            p = input("Pilih opsi [0/1/2]: ").strip()
+            p = input("Pilih opsi [0/1/2/3]: ").strip()
         except (EOFError, KeyboardInterrupt):
             return 0
-        if p in ("0", "1", "2"):
+        if p in ("0", "1", "2", "3"):
             return int(p)
-        print("Input tidak valid. Pilih 0, 1, atau 2.")
+        print("Input tidak valid. Pilih 0, 1, 2, atau 3.")
 
 
 async def main():
     try:
         if "--test3" in sys.argv or "--test20" in sys.argv:
-            opsi = 2 if ("--opsi2" in sys.argv or "--komitmen" in sys.argv) else 1
+            if "--opsi3" in sys.argv or "--riwayat" in sys.argv:
+                opsi = 3
+            elif "--opsi2" in sys.argv or "--komitmen" in sys.argv:
+                opsi = 2
+            else:
+                opsi = 1
         else:
             opsi = pilih_menu()
 
@@ -52,9 +61,12 @@ async def main():
         if opsi == 1:
             from src.scraper_warga import run as run_warga
             await run_warga()
-        else:
+        elif opsi == 2:
             from src.scraper_komitmen import run as run_komitmen
             await run_komitmen()
+        else:
+            from src.scraper_riwayat import run as run_riwayat
+            await run_riwayat()
     except KeyboardInterrupt:
         console.print("\n[bold yellow]Dibatalkan. Sampai jumpa.[/bold yellow]")
     finally:

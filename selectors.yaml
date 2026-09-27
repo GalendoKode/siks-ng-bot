@@ -94,3 +94,18 @@ verifikasi_komitmen:
     batal_btn: "button:has-text('Batal')"
     tanggal_label: "Tanggal Kegiatan KPM"
     status_komitmen_label: "Status Komitmen"
+
+# Opsi 3 - Riwayat Bansos (V3.2)
+# Alur: klik row -> dialog "Informasi Keluarga" -> scroll sampai section
+# "Program Bansos Aktif" -> klik <p> Lihat Riwayat Bansos -> dialog "Riwayat Bansos"
+# dgn 8 tab program. Tab kosong -> teks "Tidak Ada Riwayat Penerimaan Bansos."
+riwayat_bantuan:
+  button_riwayat_text: "Lihat Riwayat Bansos"
+  empty_text: "Tidak Ada Riwayat Penerimaan Bansos"
+  tab_selector: "[role='tab']"
+  tabs: ["PKH", "SEMBAKO", "PBI", "YAPI", "BLTS KESRA", "ATENSI", "PPSE", "RST"]
+  row_selector: "tbody tr"
+  head_selector: "thead th"
+  skip_columns: ["Aksi", "search", ""]
+  # NIK Kepala diambil dari section Anggota Keluarga (row Hubungan = Kepala Keluarga)
+  anggota_root_text: "Daftar Anggota Keluarga"

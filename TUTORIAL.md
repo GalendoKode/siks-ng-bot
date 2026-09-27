@@ -1,16 +1,18 @@
-# Tutorial Bot SIKS-NG V3.1 - Dari Nol Sampai Launching
+# Tutorial Bot SIKS-NG V3.2 - Dari Nol Sampai Launching
 
-> **V3.1 Update 5 September 2026** - Menu opsi: `[1] Data Warga (KK + Anggota + Bantuan)` + `[2] Verifikasi Komitmen PKH` (`bnba-pendamping-verifikasi-komitmen`) via Chrome Port `9222`. **Opsi 2 auto next page tanpa captcha** (scroll tabel penuh dulu → klik next → verifikasi berpindah). Opsi 1 tetap jeda captcha per halaman.
+> **V3.2 Update 27 September 2026** - Menu opsi: `[1] Data Warga (KK + Anggota + Bantuan)` + `[2] Verifikasi Komitmen PKH` + `[3] Riwayat Bansos` (`data-bnba-dtsen`: klik baris KK → "Informasi Keluarga" → "Lihat Riwayat Bansos" → 8 tab program) via Chrome Port `9222`. **Opsi 2 auto next page tanpa captcha**, Opsi 1 & 3 tetap jeda captcha per halaman.
 
 ## File Mana Yang Dijalankan?
 
 | File | Fungsi |
 |------|--------|
-| **`main_new.py`** | **FILE UTAMA** - tampilkan menu: `[1]` Data Warga, `[2]` Verifikasi Komitmen PKH, `[0]` Keluar |
+| **`main_new.py`** | **FILE UTAMA** - tampilkan menu: `[1]` Data Warga, `[2]` Verifikasi Komitmen PKH, `[3]` Riwayat Bansos, `[0]` Keluar |
 | `main_new.py --opsi2` atau `--komitmen` | Langsung Opsi 2 tanpa menu |
-| `main_new.py --test3 [--opsi2]` | Test 3 row (default Opsi 1, dengan `--opsi2` = Opsi 2) |
-| `main_new.py --test20 [--opsi2]` | Test 20 row (Opsi 2 = 20 row melewati batas halaman) |
+| `main_new.py --opsi3` atau `--riwayat` | Langsung Opsi 3 tanpa menu |
+| `main_new.py --test3 [--opsi2/--opsi3]` | Test 3 row (default Opsi 1) |
+| `main_new.py --test20 [--opsi2/--opsi3]` | Test 20 row (Opsi 2/3 melewati batas halaman) |
 | `main_new.py --resume` | Resume Opsi 1 jika mati lampu/error (`output/state.json`) |
+| `main_new.py --resume --opsi3` | Resume Opsi 3 (`output/state_riwayat.json`) |
 | `main.py` | Legacy V2.0 obsolete |
 | `start_chrome.sh` / `start_chrome.bat` | Helper auto buka Chrome port 9222 |
 
@@ -129,8 +131,9 @@ venv/bin/python main_new.py
 :: Tampil menu:
 ::   [1] Data Warga (KK + Anggota + Bantuan)
 ::   [2] Verifikasi Komitmen PKH
+::   [3] Riwayat Bansos (data-bnba-dtsen)
 ::   [0] Keluar
-:: Pilih 1 atau 2 lalu ENTER.
+:: Pilih 1, 2, atau 3 lalu ENTER.
 ```
 
 ### Test Dulu (Recommended)
@@ -174,6 +177,25 @@ venv/bin/python main_new.py --resume
 # Exe: dist\SIKSNG_Bot_V2.exe --resume
 ```
 
+## Opsi 3 - Riwayat Bansos (V3.2, data-bnba-dtsen)
+
+**Navigasi:** menu `data-bnba-dtsen` (tabel 100 row DTKS) → prompt `Tekan [ENTER] untuk MEMULAI`.
+
+**Alur Opsi 3:**
+- Loop tiap baris: klik row → dialog `Informasi Keluarga` → baca header (No KK/NIK unmask hover, Desil, Total Bantuan/Sembako/PKH) → scroll ke `Program Bansos Aktif` → klik `Lihat Riwayat Bansos` → dialog `Riwayat Bansos` 8 tab: `PKH, SEMBAKO, PBI, YAPI, BLTS KESRA, ATENSI, PPSE, RST`
+- Setiap tab: klik tab → baca tabel riwayat (kolom runtime union). Tab kosong → `Tidak Ada Riwayat Penerimaan Bansos.` (di-skip)
+- **Robust:** dialog virtualized → scroll di-reset ke atas sebelum baca header; alert error server (`Terjadi kesalahan pada server`) di-dismiss otomatis + tab diklik ulang sekali; dialog ditutup via tombol X/`Tutup` di tiap baris
+- **Pagination:** sama seperti Opsi 1 → manual (selesaikan captcha + ENTER) tiap halaman
+- Setiap halaman: backup overwrite `output/DATA_RIWAYAT_backup.xlsx`
+- **Selesai:** `DATA_RIWAYAT_DDMMYYYY_HHMM_TOTAL.xlsx` (Sheet `Data Utama` 1 baris/KK + `Riwayat Bansos` 1 baris per program per KK)
+
+```bat
+:: Test Opsi 3 (Riwayat Bansos) - 3 & 20 row
+venv\Scripts\python main_new.py --test3 --opsi3
+venv\Scripts\python main_new.py --test20 --opsi3
+:: Resume Opsi 3: venv\Scripts\python main_new.py --resume --opsi3 (state_riwayat.json)
+```
+
 ---
 
 ## Langkah 5 - Ambil Hasil - Export 1 File Final
@@ -183,6 +205,11 @@ venv/bin/python main_new.py --resume
   - Sheet `Data Utama`: `No Urut, No KK (16 digit), Nama Kepala, NIK Kepala (16 digit), Alamat, Provinsi, Kabupaten, Kecamatan, Kelurahan, RT, RW, Desil, Total Bantuan Tahun Ini (Rp), Total Sembako (Rp), Total PKH (Rp), Bansos (DataGrid PBI/SEMBAKO/PKH)`
   - Sheet `Anggota Keluarga`: `No KK, Nama Kepala KK, NIK Anggota (16 digit hover), Nama Anggota, Hubungan Keluarga, Pekerjaan Utama, Status Keaktifan`
 - `output/DATA_WARGA_V2_backup.xlsx` (1 file overwrite tiap halaman, untuk resume jika crash)
+
+**Opsi 3 (Riwayat Bansos):**
+- `output/DATA_RIWAYAT_DDMMYYYY_HHMM_TOTAL.xlsx` - **1 file final**
+  - Sheet `Data Utama`: `No Urut, No KK, Nama Kepala, NIK Kepala, Alamat, Provinsi..RW, Desil, Total Bantuan Tahun Ini, Total Sembako, Total PKH`
+  - Sheet `Riwayat Bansos`: `No KK, Nama Kepala, Program + kolom per tab` (PBI: `Nama, Periode Awal, Periode Akhir`; BLTS KESRA: `No. Kartu, Bansos, Periode, Penyalur, No. Rekening, Atas Nama, Nominal, Status Transaksi`; dst)
 
 **Opsi 2 (Verifikasi Komitmen PKH):**
 - `output/DATA_VERKOM_DDMMYYYY_HHMM_TOTAL.xlsx` - file final
@@ -241,6 +268,15 @@ Detail SEKOLAH: Data Sekolah / SMP AL MUTTAQIN / Kelas 7 | Tanggal 01/08/2026
 - [x] Opsi 1: jeda captcha per 100 + export 1 file `DATA_WARGA_V2_...TOTAL.xlsx` + backup overwrite
 - [x] Opsi 2: export `DATA_VERKOM_...TOTAL.xlsx` (2 sheet) + backup overwrite
 - [x] `windows\` `RUN_WINDOWS.bat` `BUILD_EXE.bat` siap upload YouTube
+
+## Checklist V3.2 (Opsi 3 - Riwayat Bansos)
+
+- [x] Menu `[3]` Riwayat Bansos (`--opsi3`/`--riwayat`, `--test3`/`--test20`, `--resume` state_riwayat.json)
+- [x] Buka dialog `Informasi Keluarga` d0 → header (NIK/NoKK unmask, Desil, Total Bantuan/Sembako/PKH) dibaca di posisi top (dialog virtualized: reset scroll atas)
+- [x] `Lihat Riwayat Bansos` → d1 8 tab program (PKH, SEMBAKO, PBI, YAPI, BLTS KESRA, ATENSI, PPSE, RST) + tabel per tab (kolom runtime union)
+- [x] Alert error server (`Terjadi kesalahan ... Silakan coba`) auto-dismiss + retry tab; dialog ditutup via X/`Tutup` tiap baris
+- [x] Test 20 row tanpa skip (20/20, 1 baris header "-" sembuh dengan re-baca header)
+- [x] Pagination manual (captcha + ENTER) + backup overwrite + export `DATA_RIWAYAT_...TOTAL.xlsx` (2 sheet)
 
 Jalankan `main_new.py` tanpa flag lalu pilih opsi untuk launching full!
 

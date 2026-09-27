@@ -12,9 +12,10 @@ with open("config.yaml") as f:
 OUTPUT_DIR = CFG["scrape"]["output_dir"]
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-def save_checkpoint(page_num, row_idx, total):
+def save_checkpoint(page_num, row_idx, total, state_file=None):
+    state_file = state_file or CFG["storage"]["state_file"]
     state = {"page": page_num, "row_idx": row_idx, "total": total, "at": datetime.now().isoformat()}
-    with open(f"{OUTPUT_DIR}/{CFG['storage']['state_file']}", "w") as f:
+    with open(f"{OUTPUT_DIR}/{state_file}", "w") as f:
         json.dump(state, f, indent=2)
     # SQLite
     conn = sqlite3.connect(f"{OUTPUT_DIR}/{CFG['storage']['db_file']}")
@@ -23,8 +24,8 @@ def save_checkpoint(page_num, row_idx, total):
     conn.commit()
     conn.close()
 
-def load_checkpoint():
-    path = f"{OUTPUT_DIR}/{CFG['storage']['state_file']}"
+def load_checkpoint(state_file=None):
+    path = f"{OUTPUT_DIR}/{state_file or CFG['storage']['state_file']}"
     if os.path.exists(path):
         with open(path) as f:
             return json.load(f)
@@ -77,3 +78,30 @@ def save_final_komitmen(hasil_pengurus, hasil_komponen):
     total = len(hasil_pengurus)
     suffix = f"{ts}_{total}"
     return save_komitmen(hasil_pengurus, hasil_komponen, suffix=suffix)
+
+
+# ---------- Opsi 3: Riwayat Bansos (V3.2) ----------
+
+def save_riwayat(hasil_utama, hasil_riwayat, overwrite_backup=False, suffix=None):
+    """2 sheet: Data Utama (1 baris per KK) + Riwayat Bansos (1 baris per program per KK)."""
+    df_utama = pd.DataFrame(hasil_utama)
+    df_riwayat = pd.DataFrame(hasil_riwayat)
+    # seragamkan kolom (union via DataFrame) + isi kosong jadi "-"
+    if overwrite_backup:
+        excel_path = f"{OUTPUT_DIR}/DATA_RIWAYAT_backup.xlsx"
+    else:
+        ts = suffix or datetime.now().strftime("%d%m%Y_%H%M")
+        excel_path = f"{OUTPUT_DIR}/DATA_RIWAYAT_{ts}.xlsx"
+    with pd.ExcelWriter(excel_path, engine="xlsxwriter") as writer:
+        df_utama.fillna("-").to_excel(writer, sheet_name=CFG["storage"]["riwayat_sheets"][0], index=False)
+        df_riwayat.fillna("-").to_excel(writer, sheet_name=CFG["storage"]["riwayat_sheets"][1], index=False)
+    print(f"[Storage] Excel: {excel_path}")
+    return excel_path
+
+
+def save_final_riwayat(hasil_utama, hasil_riwayat):
+    # Penamaan final: DATA_RIWAYAT_DDMMYYYY_HHMM_TOTAL.xlsx
+    ts = datetime.now().strftime("%d%m%Y_%H%M")
+    total = len(hasil_utama)
+    suffix = f"{ts}_{total}"
+    return save_riwayat(hasil_utama, hasil_riwayat, suffix=suffix)

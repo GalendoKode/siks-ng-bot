@@ -1,21 +1,24 @@
-# Launching Checklist - SIKS-NG Bot V3.1 (Windows)
+# Launching Checklist - SIKS-NG Bot V3.2 (Windows)
 
 ## File Utama
 
 | File | Fungsi |
 |------|--------|
-| `main_new.py` | File utama bot - menu `[1]` Data Warga, `[2]` Verifikasi Komitmen PKH, `[0]` Keluar |
-| `src/` | Source (dialog.py, scraper_warga.py, scraper_komitmen.py, browser.py, parsers_v2.py, storage.py) |
+| `main_new.py` | File utama bot - menu `[1]` Data Warga, `[2]` Verifikasi Komitmen PKH, `[3]` Riwayat Bansos, `[0]` Keluar |
+| `src/` | Source (dialog.py, scraper_warga.py, scraper_komitmen.py, parsers_riwayat.py, scraper_riwayat.py, browser.py, parsers_v2.py, storage.py) |
 | `BUILD_EXE.bat` | Build `.exe` onefile (`dist\SIKSNG_Bot_V3.exe` ~80MB) |
 | `RUN_WINDOWS.bat` | One-click launch tanpa exe (venv + browser + bot) |
 | `start_chrome.bat` | Auto buka Chrome port 9222 + verifikasi |
-| `config.yaml` | Port 9222, delay 0.8-2s, backup overwrite, section `komitmen` |
+| `config.yaml` | Port 9222, delay 0.8-2s, backup overwrite, section `komitmen` + `riwayat` |
 | `selectors.yaml` | Selector terpusat (edit jika web SIKS berubah tanpa rebuild) |
 | `requirements.txt` | `playwright==1.62.0`, `pandas`, `openpyxl`, dll |
 
 **Hasil scrape:**
 - Opsi 1: `output/DATA_WARGA_V2_*.xlsx` (2 sheet: Data Utama + Anggota) + `DATA_WARGA_V2_backup.xlsx` (1 file overwrite per halaman). `Total Bantuan Tahun Ini (Rp)` string + hover NIK 16 digit.
 - Opsi 2: `output/DATA_VERKOM_*.xlsx` (2 sheet: Data Pengurus + Daftar Komponen PKH) + `DATA_VERKOM_backup.xlsx`.
+- Opsi 3: `output/DATA_RIWAYAT_*.xlsx` (2 sheet: Data Utama + Riwayat Bansos) + `DATA_RIWAYAT_backup.xlsx` (overwrite per halaman).
+
+**V3.2 fitur (Opsi 3):** Dari tabel `data-bnba-dtsen`, klik baris KK -> dialog "Informasi Keluarga" -> "Lihat Riwayat Bansos" -> 8 tab program (PKH, SEMBAKO, PBI, YAPI, BLTS KESRA, ATENSI, PPSE, RST). Tiap KK: No KK/NIK unmask hover, Desil, Total Bantuan/Sembako/PKH + riwayat per program. Tahan dialog virtualized (reset scroll atas), alert error server di-dismiss otomatis + retry tab, manual pagination (captcha + ENTER) seperti Opsi 1.
 
 **V3.1 fitur (Opsi 2):** Scroll DataGrid vertikal+horizontal penuh, unmask NIK/NoKK via hover, modal `Daftar Komponen PKH`, laporan SEKOLAH/LANSIA dibaca lalu ditutup via **Batal** (tidak pernah Simpan), auto next page tanpa captcha dengan verifikasi halaman berpindah.
 

@@ -34,11 +34,23 @@ komitmen:
     batal_btn: "button:has-text('Batal')"
     simpan_btn: "button:has-text('Simpan')"
 
+# Opsi 3 - Riwayat Bansos (V3.2)
+riwayat:
+  url_substr: "data-bnba-dtsen"
+  dialog_timeout_ms: 9000
+  retry_click: 2
+  tab_delay_ms: 1500
+
 storage:
   excel_filename: "DATA_WARGA_V2.xlsx"
   excel_sheets:
     - "Data Utama"
     - "Anggota Keluarga"
   komitmen_filename: "DATA_VERKOM.xlsx"
+  riwayat_filename: "DATA_RIWAYAT.xlsx"
+  riwayat_sheets:
+    - "Data Utama"
+    - "Riwayat Bansos"
   state_file: "state.json"
+  riwayat_state_file: "state_riwayat.json"
   db_file: "checkpoint.db"
