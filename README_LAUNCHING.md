@@ -1,4 +1,4 @@
-# Launching Checklist - SIKS-NG Bot V3.3 (Windows & Linux)
+# Launching Checklist - SIKS-NG Bot V3.4 (Windows & Linux)
 
 ## File Utama
 
@@ -64,27 +64,33 @@ gh run list --workflow=build-release.yml --limit 1
 ## Cara Pakai untuk Pengguna Windows (Tanpa Python)
 
 1. Buka halaman **[Releases](../../releases)** dan unduh `SIKSNG_Bot_V3.exe` terbaru.
-2. Simpan di satu folder (mis. `C:\SIKS-NG\`).
-3. Double-click `start_chrome.bat` (ada di repo) — atau jalankan manual:
-   ```bat
-   "C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir=%TEMP%\siksng
-   ```
-4. Di Chrome port 9222, login `https://siks.kemensos.go.id/data-bnba-dtsen` (2x CAPTCHA + OTP Telegram).
-5. Double-click `SIKSNG_Bot_V3.exe`:
-   - **Opsi 1 (Data Warga):** navigasi `DTKS -> Data Warga -> Tabel Daftar` (100 rows `1–100 of 1170`) di menu pilih `[1]`
+2. Simpan di satu folder (mis. `C:\SIKS-NG\`), lalu **double-click** `.exe`.
+3. Bot otomatis membuka Chrome di port 9222 dan menuju halaman SIKS.
+   - Chrome dicari di lokasi standar; jika tidak ada, bot memberi pesan jelas.
+   - Profil terpisah dipakai (`%LOCALAPPDATA%\SIKS-NG\chrome-profile`), jadi Chrome pribadi tidak terganggu.
+4. Di jendela Chrome, **login manual** (2x CAPTCHA + OTP Telegram).
+5. Kembali ke jendela bot, tekan **ENTER** — scraping mulai berjalan.
+   - **Opsi 1 (Data Warga):** navigasi `DTKS -> Data Warga -> Tabel Daftar` di menu pilih `[1]`
      - `Tekan [ENTER] untuk MEMULAI`
      - Bot auto scrape per baris + hover NIK 16 digit unmask
      - **Jeda captcha per 100 row**: `Sudah terexport 100 row ... pindahkan ke halaman berikutnya ... [ENTER]`
        - Klik `Go to next page` + selesaikan `captcha matematika` -> `ENTER`
      - **Halaman terakhir `<100`**: auto selesai (`Halaman terakhir X row, selesai!`)
      - `SELESAI! File: DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx`
-   - **Opsi 2 (Verifikasi Komitmen):** navigasi `pkh -> bnba-pendamping-verifikasi-komitmen` (`1–10 of 243`) di menu pilih `[2]`
+   - **Opsi 2 (Verifikasi Komitmen):** navigasi `pkh -> bnba-pendamping-verifikasi-komitmen` di menu pilih `[2]`
      - Bot auto scroll tabel penuh, unmask NIK/NoKK, baca komponen + laporan (Batal), auto next page tanpa captcha
      - `SELESAI! File: DATA_VERKOM_DDMMYYYY_HHMM_TOTAL.xlsx`
+   - **Opsi 3 (Riwayat Bansos):** pilih `[3]`
    - `Tekan [ENTER] untuk keluar`
 6. Hasil ada di folder `output\` **di samping `.exe`**.
 
-Saat pertama dijalankan, `.exe` otomatis membuat `output\`, `logs\`, dan menyalin `config.yaml` + `selectors.yaml` ke sampingnya.
+Saat pertama dijalankan, `.exe` otomatis membuat `output\`, `logs\`, dan menyalin `config.yaml` + `selectors.yaml` ke sampingnya. **Tidak perlu membuat folder apa pun secara manual.**
+
+### Kalau Ingin Buka Chrome Manual (Opsional)
+Masih tersedia `start_chrome.bat` di repo untuk pengguna advanced:
+```bat
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir=%LOCALAPPDATA%\SIKS-NG\chrome-profile
+```
 
 ### Update Versi (Pengguna Windows)
 Unduh `.exe` baru dari Releases, lalu **timpa** file lama. File `output\`, `logs\`, `config.yaml`, dan `selectors.yaml` tidak tersentuh.

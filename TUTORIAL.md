@@ -1,4 +1,4 @@
-# Tutorial Bot SIKS-NG V3.3 - Dari Nol Sampai Launching
+# Tutorial Bot SIKS-NG V3.4 - Dari Nol Sampai Launching
 
 > **V3.3 Update 30 November 2026** - Menu opsi: `[1] Data Warga (KK + Anggota + Bantuan)` + `[2] Verifikasi Komitmen PKH` + `[3] Riwayat Bansos` (`data-bnba-dtsen`: klik baris KK → "Informasi Keluarga" → "Lihat Riwayat Bansos" → 8 tab program) via Chrome Port `9222`. **Opsi 2 auto next page tanpa captcha**, Opsi 1 & 3 tetap jeda captcha per halaman. V3.3 memperbaiki timeout loading 15 detik/KK, crash export Excel, dan menambahkan build `.exe` otomatis via GitHub Actions.
 

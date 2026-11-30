@@ -3,6 +3,37 @@
 Semua perubahan penting pada proyek ini dicatat di sini.
 Format tanggal: `YYYY-MM-DD`.
 
+## [v3.4] - 2026-11-30
+
+### Ditambahkan
+- **Auto-launch Chrome.** Bot kini membuka Chrome sendiri dengan port debug 9222
+  bila belum terbuka, lalu langsung menuju halaman SIKS yang relevan. Pengguna
+  Windows cukup mengunduh **satu file** `.exe` dan double-click — tidak perlu
+  lagi menyiapkan `start_chrome.bat` secara terpisah.
+  - Mencari `chrome.exe` di lokasi standar (Windows: `Program Files`,
+    `Program Files (x86)`, `LocalAppData`; Linux: `google-chrome`/`chromium`;
+    macOS: `/Applications`).
+  - Memakai profil terpisah (`%LOCALAPPDATA%\SIKS-NG\chrome-profile`) sehingga
+    Chrome pribadi pengguna tidak tertutup dan tidak terpengaruh.
+  - Menunggu port debug siap maksimal ~20 detik sebelum menyerah.
+  - Menampilkan instruksi login yang jelas di jendela bot.
+- **Pesan error yang bisa ditindaklanjuti.** Bila Chrome tidak terpasang atau
+  port debug gagal dibuka, bot menampilkan langkah perbaikan alih-alih
+  `ECONNREFUSED` mentah dari Playwright.
+- **Retry koneksi CDP** (3 kali) sebelum menyerah, dengan pesan penyebab error.
+- **Peringatan login** sebelum scraping dimulai di ketiga opsi (1/2/3).
+
+### Diubah
+- `chrome.user_data_dir` di `config.yaml` kini `null` (dibuat otomatis sesuai
+  OS). Sebelumnya berisi `/tmp/siksng` yang hardcoded Linux dan tidak pernah
+  dipakai kode.
+- `disconnect()` tidak lagi menutup Chrome, supaya sesi login (cookie) tetap
+  tersimpan untuk pemakaian berikutnya.
+
+### Catatan rilis
+- Pengguna Windows tidak lagi memerlukan `start_chrome.bat`. File tersebut tetap
+  tersedia untuk pemakaian manual/advanced.
+
 ## [v3.3] - 2026-11-30
 
 ### Perbaikan

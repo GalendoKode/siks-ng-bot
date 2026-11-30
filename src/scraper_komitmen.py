@@ -295,6 +295,8 @@ async def run():
     test20_mode = "--test20" in sys.argv
 
     bm = BrowserManager()
+    if not await bm.ensure_chrome("https://siks.kemensos.go.id/pkh/bnba-pendamping-verifikasi-komitmen"):
+        raise RuntimeError("Chrome tidak siap, bot dihentikan.")
     page = await bm.connect()
     await pastikan_di_halaman_verkom(page)
 
@@ -304,6 +306,11 @@ async def run():
     elif test20_mode:
         print("TEST20 mode: scrape 20 rows saja tanpa menu")
     else:
+        print("=" * 62)
+        print("  PERINGATAN: Pastikan sudah LOGIN di Chrome!")
+        print("  - Login: 2x CAPTCHA + OTP Telegram")
+        print("  - Jika belum login, bot akan gagal di halaman login")
+        print("=" * 62)
         input("Tekan [ENTER] untuk MEMULAI (pastikan sudah di tabel verifikasi-komitmen)...")
 
     hasil_pengurus = []

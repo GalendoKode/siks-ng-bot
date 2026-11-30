@@ -1,8 +1,8 @@
-# SIKS-NG Bot V3.3 - DesaAI
+# SIKS-NG Bot V3.4 - DesaAI
 
 **Bot Automation Scraping SIKS-NG (Sistem Informasi Kesejahteraan Sosial Next Generation) - Playwright Python**
 
-[![Versi](https://img.shields.io/badge/versi-3.3-blue)]() [![Playwright](https://img.shields.io/badge/playwright-1.62.0-green)]() [![Python](https://img.shields.io/badge/python-3.12%2B-yellow)]() [![Lisensi](https://img.shields.io/badge/lisensi-MIT-lightgrey)]()
+[![Versi](https://img.shields.io/badge/versi-3.4-blue)]() [![Playwright](https://img.shields.io/badge/playwright-1.62.0-green)]() [![Python](https://img.shields.io/badge/python-3.12%2B-yellow)]() [![Lisensi](https://img.shields.io/badge/lisensi-MIT-lightgrey)]()
 
 > **Bahasa Indonesia** - Untuk operator desa, pendamping PKH, pegiat DesaAI. Bot ini menggantikan `ROBOT_FINAL_V10.py` (Selenium) yang sudah usang karena tampilan SIKS-NG berubah drastis 2026.
 
@@ -17,8 +17,11 @@
 
 ---
 
-## ✨ Fitur V3.3 (30 November 2026)
+## ✨ Fitur V3.4 (30 November 2026)
 
+- **Auto-launch Chrome** - bot membuka Chrome sendiri di port `9222` dengan profil terpisah (`%LOCALAPPDATA%\SIKS-NG\chrome-profile`), lalu langsung ke halaman SIKS. Cukup 1 file `.exe`, tanpa `start_chrome.bat`
+- **Pesan error jelas** - jika Chrome tidak terpasang, bot menampilkan langkah perbaikan (bukan `ECONNREFUSED` mentah)
+- **Retry CDP** 3x + peringatan login sebelum scraping di opsi 1/2/3
 - **Attach Chrome** `127.0.0.1:9222` - login manual, bot `connect_over_cdp` tidak perlu `headless`
 - **New UI Dialog Row-Click**: Klik `table tbody tr` langsung buka `MuiDialog-root` (bukan `Lihat Detail` button lama)
 - **Data Lengkap**:
@@ -104,19 +107,22 @@ Output: `output/DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx` (2 sheet: **Data Utama**
 
 Cukup unduh **1 file** dari halaman [Releases](../../releases):
 
-1. Unduh `SIKSNG_Bot_V3.exe` (versi terbaru).
-2. Siapkan Chrome di port 9222 — pakai `start_chrome.bat`, atau jalankan:
-   ```bat
-   "C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir=%TEMP%\siksng
-   ```
-3. Login manual ke `https://siks.kemensos.go.id/data-bnba-dtsen` seperti langkah 3 di atas.
-4. Jalankan `SIKSNG_Bot_V3.exe` (double-click).
+1. Unduh `SIKSNG_Bot_V3.exe` (versi terbaru), simpan di satu folder (mis. `C:\SIKS-NG\`).
+2. Double-click `SIKSNG_Bot_V3.exe`.
+3. Bot otomatis membuka Chrome di port 9222 dan langsung menuju halaman SIKS.
+   - Jika Chrome belum terpasang, bot memberi pesan yang jelas.
+   - Tidak perlu menjalankan `start_chrome.bat` lagi.
+4. Di jendela Chrome yang terbuka, **login manual** (2x CAPTCHA + OTP Telegram).
+5. Kembali ke jendela bot, tekan **ENTER** — scraping mulai berjalan.
 
 Tidak perlu Python, tidak perlu `pip install`, tidak perlu `venv`.
 
 - `config.yaml` dan `selectors.yaml` otomatis disalin ke samping `.exe` saat
   pertama dijalankan. Jika web SIKS berubah, cukup edit `selectors.yaml` di
   situ — tidak perlu build ulang.
+- Sesi login disimpan di profil terpisah
+  (`%LOCALAPPDATA%\SIKS-NG\chrome-profile`), jadi tidak mengganggu Chrome
+  pribadi Anda dan tidak perlu login ulang setiap kali.
 - **Update versi:** unduh `.exe` baru dan timpa yang lama. File `output/`,
   `logs/`, `config.yaml`, dan `selectors.yaml` tetap aman.
 

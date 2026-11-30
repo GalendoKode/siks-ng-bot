@@ -34,10 +34,17 @@ async def run():
         print("TEST20 mode: scrape 20 rows halaman 1 only")
 
     bm = BrowserManager()
+    if not await bm.ensure_chrome("https://siks.kemensos.go.id/data-bnba-dtsen"):
+        raise RuntimeError("Chrome tidak siap, bot dihentikan.")
     page = await bm.connect()
 
     console.print("[bold green]ROBOT SIKS-NG [Opsi 1] Data Warga (KK+Anggota+Bantuan)[/bold green]")
     if not test_mode:
+        print("=" * 62)
+        print("  PERINGATAN: Pastikan sudah LOGIN di Chrome!")
+        print("  - Login: 2x CAPTCHA + OTP Telegram")
+        print("  - Jika belum login, bot akan gagal di halaman login")
+        print("=" * 62)
         input("Tekan [ENTER] untuk MEMULAI (pastikan sudah di tabel data-bnba-dtsen)...")
     else:
         print("TEST3 mode: scrape 3 rows only")

@@ -2,7 +2,8 @@
 chrome:
   port: 9222
   cdp_url: "http://127.0.0.1:9222"
-  user_data_dir: "/tmp/siksng"
+  # Profil Chrome terpisah dibuat otomatis (Windows: %LOCALAPPDATA%\SIKS-NG\chrome-profile)
+  user_data_dir: null
 
 bot:
   delay_min: 0.8

@@ -1,4 +1,4 @@
-"""Main Bot SIKS-NG V3.3 - Dispatcher + Menu Opsi.
+"""Main Bot SIKS-NG V3.4 - Dispatcher + Menu Opsi.
 
  [1] Data Warga (DTKS Data Warga: KK + Anggota + Bantuan)
  [2] Verifikasi Komitmen PKH (bnba-pendamping-verifikasi-komitmen)
@@ -46,7 +46,7 @@ def pilih_menu():
     if "--opsi3" in argv or "--riwayat" in argv:
         return 3
     console.print("\n[bold cyan]==============================[/bold cyan]")
-    console.print("[bold cyan]  ROBOT SIKS-NG V3.3[/bold cyan]")
+    console.print("[bold cyan]  ROBOT SIKS-NG V3.4[/bold cyan]")
     console.print("[bold cyan]==============================[/bold cyan]")
     console.print("[bold green]Pilih Opsi Scraping:[/bold green]")
     console.print("  [1] Data Warga (KK + Anggota + Bantuan)")
