@@ -20,7 +20,7 @@ Bot otomatis scraping data kemasyarakatan dari website **SIKS-NG** (Sistem Infor
   - **`page.locator()`**: Menemukan elemen HTML di halaman web (table row, dialog, tombol)
   - **`row.click()`**: Mengklik baris tabel untuk membuka detail KK
   - **`page.keyboard.press("Escape")`**: Menutup dialog yang terbuka
-  - **`page.hover()`**: Meng-hover NIK untuk mengungkap nilai penuh (unmask `3207290801******` → `3207290801950001`)
+  - **`page.hover()`**: Meng-hover NIK untuk mengungkap nilai penuh (unmask `32**************` → `32**************`)
   - **`page.mouse.wheel()` / scroll**: `scroll_datagrid_kumpulkan_rows()` memindai DataGrid virtual-scroll **vertikal + horizontal penuh** lalu menggabungkan baris unik (Opsi 2)
   - **`wait_loading_hidden()`**: Menunggu loading indicator hilang sebelum klik
 - Keunggulan vs Selenium:

@@ -326,7 +326,7 @@ curl http://127.0.0.1:9222/json/version
 ## 12. Perubahan Kedepan - Cara Update Terstruktur (V2.2 Pembaruan)
 
 **Log Pembaruan V2.2 (30 Agustus 2026):**
-1. **UI Baru Dialog Row-Click:** `span[aria-label='Lihat Detail'] button` -> `table tbody tr` click, `MuiDialog-root` `40K html` `YAYAT HIDAYAT` `No KK` hover `3207290801950001` `Desil 1` `PBI JKN AGUSTUS 2026` DataGrid `P` `3207290801950001` `PeopleAltOutlined`.
+1. **UI Baru Dialog Row-Click:** `span[aria-label='Lihat Detail'] button` -> `table tbody tr` click, `MuiDialog-root` `40K html` `CONTOH NAMA` `No KK` hover `32**************` `Desil 1` `PBI JKN AGUSTUS 2026` DataGrid `P` `32**************` `PeopleAltOutlined`.
 2. **Captcha Pagination:** Tiap `100 rows` `1 halaman` muncul captcha matematika -> ganti `auto nxt.click()` jadi jeda `input "Sudah terexport 100 row ... pindahkan ... tekan ENTER"` + deteksi `jumlah_baris <100` halaman terakhir.
 3. **Card Total Bantuan:** Tambah grid `Total Bantuan Tahun Ini Rp 0` `Sembako Rp 0` `PKH Rp 0` `h4` + `p.css-xalyus` simpan string `Rp 1.800.000`.
 4. **Export 1 File:** `backup_every 10` banyak file -> `overwrite 1 backup` `DATA_WARGA_V2_backup.xlsx` tiap halaman + final `DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx`.

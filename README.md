@@ -22,8 +22,8 @@
 - **Attach Chrome** `127.0.0.1:9222` - login manual, bot `connect_over_cdp` tidak perlu `headless`
 - **New UI Dialog Row-Click**: Klik `table tbody tr` langsung buka `MuiDialog-root` (bukan `Lihat Detail` button lama)
 - **Data Lengkap**:
-  - `KK`: `No KK` 16 digit (hover `3207293010230002`), `Nama Kepala`, `Alamat` `Provinsi/Kabupaten/Kecamatan/Kelurahan/RT/RW`, `Desil Nasional 1-10`
-  - `Anggota Keluarga`: `Nama Lengkap`, `Hubungan`, `NIK 16 digit` hover `300ms` `3207290801950001` `AKTIF`, `Pekerjaan Utama`
+  - `KK`: `No KK` 16 digit (hover `32**************`), `Nama Kepala`, `Alamat` `Provinsi/Kabupaten/Kecamatan/Kelurahan/RT/RW`, `Desil Nasional 1-10`
+  - `Anggota Keluarga`: `Nama Lengkap`, `Hubungan`, `NIK 16 digit` hover `300ms` `32**************` `AKTIF`, `Pekerjaan Utama`
   - `Bantuan`: `Total Bantuan Tahun Ini Rp` `Total Sembako Rp` `Total PKH Rp` (card `Rp 1.800.000`) + DataGrid `Program Bansos Aktif` `PBI JKN AGUSTUS 2026` `PBI` `SEMBAKO JUL-SEPT Rp 600.000`
 - **Pagination Captcha**: Tiap `100 rows` halaman butuh captcha matematika -> bot jeda `Sudah terexport 100 row ... pindahkan ke halaman berikutnya (selesaikan captcha) tekan ENTER`
 - **Storage**: `output/DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx` 2 sheet `Data Utama` `Anggota Keluarga` + `CSV` (1 file final + `1 backup overwrite` tiap halaman `DATA_WARGA_V2_backup.xlsx` agar crash tidak hilang)
@@ -36,21 +36,25 @@
 
 ```
 SIKS-NG/
-├── main_new.py          # FILE UTAMA V2.2 (209L) - jalankan ini
+├── main_new.py          # FILE UTAMA - jalankan ini
 ├── config.yaml          # port 9222, delay 0.8-2s, backup
-├── selectors.yaml       # selector terpusat
-├── requirements.txt     # 1.62.0
+├── selectors.yaml       # selector terpusat (edit di sini jika web berubah)
+├── requirements.txt
 ├── start_chrome.sh/bat  # helper buka Chrome port 9222
-├── src/browser.py, parsers_v2.py, storage.py
+├── src/browser.py, parsers_v2.py, scraper_warga.py, storage.py
 ├── inspector.py         # dump HTML/screenshot audit
-├── TUTORIAL.md          # langkah 6
-├── PRD_SIKSNG_BOT_V2.md # PRD V2.2
-├── output/.gitkeep      # hasil Excel/CSV (jangan push)
+├── .github/workflows/
+│   └── build-release.yml  # build .exe otomatis di Windows (GitHub Actions)
+├── CHANGELOG.md         # riwayat perubahan tiap versi
+├── TUTORIAL.md          # panduan langkah demi langkah
+├── output/.gitkeep      # hasil Excel (jangan push - berisi NIK)
 ├── logs/.gitkeep        # log bot
-└── legacy/ROBOT_FINAL_V10.py + main.py (arsip)
+└── legacy/              # arsip ROBOT_FINAL_V10.py + main.py
 ```
 
-`windows/` deprecated di GitHub - Drive terpisah `SIKSNG_Bot_Windows_V2.2_31082026.zip` untuk subscriber YouTube (lihat `windows/README_WINDOWS.md`).
+**Sumber kode hanya satu: folder root ini.** Folder `windows/` di-gitignore dan
+tidak dipakai lagi — build `.exe` ditangani GitHub Actions (lihat
+`.github/workflows/build-release.yml`).
 
 ---
 
@@ -92,7 +96,31 @@ python main_new.py
 python main_new.py --resume
 ```
 
-Output: `output/DATA_WARGA_V2_31082026_0835_1170.xlsx` + `CSV` `Rp` string `Total Bantuan`.
+Output: `output/DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx` (2 sheet: **Data Utama** + **Anggota Keluarga**).
+
+---
+
+## 🪟 Untuk Pengguna Windows (tanpa install Python)
+
+Cukup unduh **1 file** dari halaman [Releases](../../releases):
+
+1. Unduh `SIKSNG_Bot_V3.exe` (versi terbaru).
+2. Siapkan Chrome di port 9222 — pakai `start_chrome.bat`, atau jalankan:
+   ```bat
+   "C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir=%TEMP%\siksng
+   ```
+3. Login manual ke `https://siks.kemensos.go.id/data-bnba-dtsen` seperti langkah 3 di atas.
+4. Jalankan `SIKSNG_Bot_V3.exe` (double-click).
+
+Tidak perlu Python, tidak perlu `pip install`, tidak perlu `venv`.
+
+- `config.yaml` dan `selectors.yaml` otomatis disalin ke samping `.exe` saat
+  pertama dijalankan. Jika web SIKS berubah, cukup edit `selectors.yaml` di
+  situ — tidak perlu build ulang.
+- **Update versi:** unduh `.exe` baru dan timpa yang lama. File `output/`,
+  `logs/`, `config.yaml`, dan `selectors.yaml` tetap aman.
+
+Lihat [CHANGELOG.md](CHANGELOG.md) untuk daftar perubahan tiap versi.
 
 ---
 

@@ -142,7 +142,7 @@ venv/bin/python main_new.py
 
 **Alur V2.2:**
 - Prompt `Tekan [ENTER] untuk MEMULAI` -> `Enter`
-- Loop: `Halaman 1 (100 data) [1] YAYAT HIDAYAT (Desil 1) -> (3 anggota).. Bansos..OK` tiap row `0.8-2s` + hover NIK unmask `3207290801****** -> 3207290801950001`
+- Loop: `Halaman 1 (100 data) [1] CONTOH NAMA (Desil 1) -> (3 anggota).. Bansos..OK` tiap row `0.8-2s` + hover NIK unmask `32************** -> 32**************`
 - **Tiap 100 row (1 halaman) selesai:** Backup overwrite `output/DATA_WARGA_V2_backup.xlsx` (1 file, bukan banyak `backup_10`)
 - **Jeda Captcha:** `Sudah terexport 100 row di halaman 1 ... kalau mau lanjut silahkan pindahkan ke halaman berikutnya (selesaikan captcha matematika) kalau sudah tekan [ENTER]` -> Anda klik `Go to next page` + selesaikan `captcha pengurangan/penambahan` -> `ENTER` -> lanjut `Halaman 2`
 - **Halaman terakhir <100 (misal 70):** `Halaman terakhir 70 row, selesai!` `break` -> `SELESAI! File: DATA_WARGA_V2_31082026_0835_1170.xlsx`
@@ -170,8 +170,8 @@ venv/bin/python main_new.py --resume
 
 Contoh 20 test V2.2:
 ```
-YAYAT HIDAYAT Desil 1 Rp 0 | KUSMANA Desil 1 Rp 1.800.000 Sembako | IIM JAELANI Rp 1.725.000 (600k Sembako + 1.125k PKH)
-Anggota: 42 rows, NIK 3207290801950001 AKTIF
+CONTOH NAMA Desil 1 Rp 0 | KUSMANA Desil 1 Rp 1.800.000 Sembako | IIM JAELANI Rp 1.725.000 (600k Sembako + 1.125k PKH)
+Anggota: 42 rows, NIK 32************** AKTIF
 ```
 
 ---
@@ -184,7 +184,7 @@ Anggota: 42 rows, NIK 3207290801950001 AKTIF
 | `Failed to connect CDP` | Chrome port 9222 belum login tabel `data-bnba-dtsen` |
 | `Dialog count 0` | Belum di tabel, login belum sampai |
 | `Locator.click Timeout intercepts pointer events` | Dialog masih open, bot auto `ESC 2x` |
-| `NIK ****` | Hover `300ms` auto `3207290801****** -> 3207290801950001`, cek `logs/dialog_sample.png` |
+| `NIK ****` | Hover `300ms` auto `32************** -> 32**************`, cek `logs/dialog_sample.png` |
 | `Go to next page` tidak jalan | V2.2 sudah jeda manual captcha per halaman, klik Next + captcha manual -> ENTER |
 | `api-ms-win-core-path-l1-1-0.dll missing` (exe) | Install `VC_redist.x64.exe` https://aka.ms/vs/17/release/vc_redist.x64.exe |
 | Web SIKS berubah lagi | `venv/bin/python inspector.py` -> kirim `logs/dialog_sample.html` update `selectors.yaml` |
