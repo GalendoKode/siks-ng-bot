@@ -19,9 +19,14 @@ from playwright.async_api import async_playwright
 
 
 def _chrome_port_alive(cdp_url: str) -> bool:
-    """Cek apakah endpoint CDP sudah hidup (tanpa dependency eksternal)."""
+    """Cek apakah endpoint CDP sudah hidup (tanpa dependency eksternal).
+
+    Proxy diabaikan: request hanya ke localhost, jadi tidak boleh lewat proxy
+    (kalau lewat, Chrome yang sudah hidup bisa dianggap mati).
+    """
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
-        with urllib.request.urlopen(f"{cdp_url}/json/version", timeout=2):
+        with opener.open(f"{cdp_url}/json/version", timeout=2):
             return True
     except (urllib.error.URLError, OSError, ValueError):
         return False
