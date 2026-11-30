@@ -28,6 +28,9 @@ Format tanggal: `YYYY-MM-DD`.
 - `CHANGELOG.md` (file ini).
 
 ### Catatan rilis
-- `windows/` tidak lagi menjadi sumber kode kedua. Folder tersebut di-gitignore
-  dan tidak pernah masuk repositori, sehingga setiap perbaikan cukup dilakukan
-  sekali di root.
+- Folder `windows/` **dihapus**. Dulu folder itu salinan root yang di-gitignore,
+  sehingga setiap perbaikan bisa tidak sinkron. Sekarang hanya ada satu sumber
+  kode (root), dan `.exe` dibangun langsung dari situ oleh GitHub Actions.
+- Folder `docs/` (salinan duplikat `TUTORIAL.md` + `PRD_SIKSNG_BOT_V2.md`) juga
+  dihapus; versi resmi ada di root.
+- `scripts/BUILD_EXE.bat` dihapus karena build kini ditangani workflow GitHub.

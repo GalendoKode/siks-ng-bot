@@ -141,9 +141,9 @@ Baca `CONTRIBUTING.md` `CODE_OF_CONDUCT.md`.
 - **Branch:** `main` protected <- `dev` <- `feature/*` `fix/selector-*`
 - **Issue:** Label `bug` `selector-update` `enhancement` `windows` - template minta `inspector.py` html/png + `selectors.yaml` versi
 - **PR:** `feat:` `fix(selector):` `docs:` - update `selectors.yaml` + `PRD` `CHANGELOG.md` + test `--test3`
-- **Rilis:** `git tag v2.2.0` `GitHub Release` `ZIP` `SIKSNG_Bot_Windows.zip` (tanpa `venv/output`) `CHANGELOG.md` dari PRD `§12`
+- **Rilis:** `git tag v3.4` lalu `git push origin v3.4` -> GitHub Actions build `.exe` otomatis dan lampirkan ke Release
 
-**Windows Build `exe`:** Di laptop Windows `windows/BUILD_EXE.bat` -> `dist\SIKSNG_Bot_V2.exe` `~80MB` (`pyinstaller --onefile`). Subscriber tanpa `python` pakai `start_chrome.bat` + `exe` (butuh `VC Redist 2015-2022` jika `api-ms-win...dll missing`).
+**Windows Build `exe`:** Otomatis lewat GitHub Actions (`.github/workflows/build-release.yml`) di mesin `windows-latest` — **tidak perlu laptop Windows**. Hasil `.exe` (~69 MB) terlampir di GitHub Release. Pengguna cukup unduh dan jalankan (butuh `VC Redist 2015-2022` jika `api-ms-win...dll missing`).
 
 ---
 
@@ -155,6 +155,6 @@ Baca `CONTRIBUTING.md` `CODE_OF_CONDUCT.md`.
 
 ## 📺 Tutorial YouTube
 
-Lihat `TUTORIAL.md` 6 langkah + `windows/README_WINDOWS.md` untuk `windows.zip` Drive. `PRD_SIKSNG_BOT_V2.md` untuk detail teknis.
+Lihat `TUTORIAL.md` untuk panduan langkah demi langkah, `CHANGELOG.md` untuk riwayat versi, dan `PRD_SIKSNG_BOT_V2.md` untuk detail teknis.
 
 **Siap launching!** `Senin 31 Agustus 2026 08:35`

@@ -26,18 +26,17 @@
 python --version
 
 :: 2. Extract ZIP bot ke C:\SIKS-NG\
-:: Jika pakai windows.zip (V2.2): extract windows\ ke C:\SIKS-NG\
 
-:: 3. Buat venv & install (atau pakai RUN_WINDOWS.bat one-click)
+:: 3. Buat venv & install
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 ```
-`requirements.txt` V2.2 (sinkron 1.62.0):
+`requirements.txt` V3.3:
 ```
 playwright==1.62.0
 pandas==3.0.5
-numpy==2.5.2
+numpy>=2.3,<3
 openpyxl==3.1.5
 xlsxwriter==3.2.9
 pydantic==2.13.5
@@ -48,7 +47,7 @@ pyyaml==6.0.3
 pyee==13.0.1
 greenlet==3.5.5
 ```
-**Catatan:** `playwright==1.62.0` butuh browser binary `Chromium` (~115MB). `RUN_WINDOWS.bat` / `BUILD_EXE.bat` auto jalankan `playwright install chromium` setelah install `requirements.txt`.
+**Catatan:** `playwright==1.62.0` butuh browser binary `Chromium` (~115MB). Jalankan `python -m playwright install chromium` setelah install `requirements.txt`. **Pengguna file `.exe` tidak perlu ini** — bot memakai Chrome milik mereka lewat port 9222.
 
 ### Linux (dev)
 ```bash
@@ -64,9 +63,9 @@ pip install -r requirements.txt
 Bot `attach` `127.0.0.1:9222` (`config.yaml` `cdp_url`), jadi Chrome harus dibuka dengan `--remote-debugging-port=9222`.
 
 ### Windows - Otomatis (Recommended)
-**Opsi A - Via `windows\` Folder (Untuk Subscriber YouTube):**
-1. Extract `SIKSNG_Bot_Windows_V2.2_31082026.zip` ke `C:\SIKS-NG\`
-2. Double-click `windows\start_chrome.bat`:
+**Opsi A - Buka Chrome Port 9222:**
+1. Unduh `start_chrome.bat` dari repo (atau buat sendiri dengan isi di bawah)
+2. Double-click `start_chrome.bat`:
 ```bat
 @echo off
 echo Menutup Chrome lama...
@@ -79,17 +78,22 @@ pause
 ```
 3. Verifikasi manual: buka `http://127.0.0.1:9222/json/version` -> `{"Browser":"Chrome/150.0.7871.124",...}` = OK
 
-**Opsi B - One-Click `RUN_WINDOWS.bat` (Tanpa Build Exe):**
-- Double-click `windows\RUN_WINDOWS.bat` -> auto `venv`, install `requirements.txt`, install `Chromium browser Playwright` (~115MB, bisa timeout jika internet lambat), buka `Chrome port 9222`, verifikasi `python main_new.py`
-- Jika `playwright install chromium` timeout: ulangi manual `venv\Scripts\playwright install chromium`, atau pakai `RUN_WINDOWS.bat` sekali lagi (butuh koneksi internet stabil)
-- Cocok untuk yang tidak mau build `exe`.
+**Opsi B - Pakai `.exe` Matang (Tanpa Install Python):**
+- Buka halaman **GitHub Releases** repo, unduh `SIKSNG_Bot_V3.exe` (~69 MB)
+- Simpan di satu folder (mis. `C:\SIKS-NG\`), lalu double-click `start_chrome.bat`
+- Double-click `SIKSNG_Bot_V3.exe` — tidak butuh Python, `pip`, atau `venv`
+- `.exe` otomatis membuat `output\` + `logs\` dan menyalin `config.yaml` + `selectors.yaml` ke sampingnya saat pertama dijalankan
+- **Update versi:** unduh `.exe` baru dari Releases, timpa yang lama. File data tidak tersentuh
+- Butuh `VC Redist 2015-2022` jika muncul `api-ms-win...dll missing` -> install `https://aka.ms/vs/17/release/vc_redist.x64.exe`
 
-**Opsi C - Pakai `exe` Matang (Tanpa Install Python):**
-- Anda (creator) di Windows: `windows\BUILD_EXE.bat` double-click `~10 menit` -> `dist\SIKSNG_Bot_V2.exe` `~80MB`
-- `BUILD_EXE.bat` juga auto jalankan `playwright install chromium` (~115MB) sebelum build (butuh internet stabil)
-- ZIP ulang `windows\` + `dist\` -> upload Drive `SIKSNG_Bot_Windows_Matang.zip` `~90MB`
-- Subscriber: `start_chrome.bat` -> `dist\SIKSNG_Bot_V2.exe` double-click (butuh `VC Redist 2015-2022` jika `api-ms-win...dll missing` -> install `https://aka.ms/vs/17/release/vc_redist.x64.exe`)
-- **Catatan:** `exe` tetap butuh `Chromium browser` Playwright yang sudah terinstall; jika `playwright install chromium` gagal waktu build, subscriber perlu menjalankannya manual.
+**Opsi C - Build `.exe` Sendiri (untuk Creator):**
+- Buat tag versi dan push dari Linux — **tidak perlu perangkat Windows:**
+  ```bash
+  git tag v3.4
+  git push origin v3.4
+  ```
+- GitHub Actions menyalakan mesin `windows-latest`, install dependency, build `.exe`, lalu melampirkannya ke GitHub Release
+- Pantau: `gh run list --workflow=build-release.yml`
 
 Jika Chrome di `Program Files (x86)`, edit path di `.bat`.
 
@@ -241,21 +245,35 @@ Detail SEKOLAH: Data Sekolah / SMP AL MUTTAQIN / Kelas 7 | Tanggal 01/08/2026
 
 ---
 
-## Windows vs Linux - Perbedaan V2.2
+## Windows vs Linux - Perbedaan V3.3
 
 | Aspek | Windows | Linux Dev |
 |-------|---------|-----------|
-| Helper Chrome | `windows\start_chrome.bat` `taskkill` `start chrome.exe` | `start_chrome.sh` `pkill` `google-chrome` |
+| Helper Chrome | `start_chrome.bat` `taskkill` `start chrome.exe` | `start_chrome.sh` `pkill` `google-chrome` |
 | Python | `venv\Scripts\python` | `venv/bin/python` |
-| One-Click | `windows\RUN_WINDOWS.bat` (venv) | `bash start_chrome.sh` + `venv/bin/python` |
-| Exe | `windows\BUILD_EXE.bat` -> `dist\SIKSNG_Bot_V2.exe` (butuh `VC Redist`) | `pyinstaller` menghasilkan Linux ELF, tidak untuk Windows |
-| Zip Upload | `SIKSNG_Bot_Windows_V2.2_31082026.zip` `~5MB` tanpa exe, `~90MB` dengan exe | `windows/` deprecated di GitHub, Drive terpisah |
+| Cara pakai | Unduh `.exe` dari **GitHub Releases** (tanpa Python) | `bash start_chrome.sh` + `venv/bin/python main_new.py` |
+| Build `.exe` | GitHub Actions, mesin `windows-latest` otomatis | Buat tag `v*` lalu push — **tidak perlu Windows** |
+| Distribusi | 1 file `.exe` dari Releases | `git pull origin main` |
 | Verifikasi Port | `powershell Invoke-WebRequest http://127.0.0.1:9222/json/version` | `curl http://127.0.0.1:9222/json/version` |
 
 **Kapan Buat .exe?**
-- `windows\BUILD_EXE.bat` double-click di Windows `~10 menit` `dist\SIKSNG_Bot_V2.exe` `~80MB` (otomatis install `playwright chromium`). Linux tidak bisa build `exe` Windows (harus di Windows).
+- Setiap ada perubahan yang perlu dirasakan pengguna Windows:
+  ```bash
+  git tag v3.4
+  git push origin v3.4
+  ```
+- Build berjalan ±2 menit di mesin GitHub, hasilnya otomatis terlampir di Release.
 
 ---
+
+## Checklist V3.3
+
+- [x] Fix timeout loading 15 detik/KK (`wait_loading_hidden` 15.000ms → 20–70ms)
+- [x] Fix crash export Excel (`KeyError: 'csv_utama'`)
+- [x] Bootstrap path `.exe` (jalan dari folder mana pun, auto `output/` + `logs/`)
+- [x] GitHub Actions build `.exe` di `windows-latest` saat tag `v*`
+- [x] PII bersih di dokumentasi, CI lulus (Python 3.12)
+- [x] Folder `windows/` dihapus — satu sumber kode
 
 ## Checklist V3.1
 
@@ -267,7 +285,7 @@ Detail SEKOLAH: Data Sekolah / SMP AL MUTTAQIN / Kelas 7 | Tanggal 01/08/2026
 - [x] Opsi 2: auto next page tanpa captcha + verifikasi halaman berpindah (`--test20` = 2 halaman sukses)
 - [x] Opsi 1: jeda captcha per 100 + export 1 file `DATA_WARGA_V2_...TOTAL.xlsx` + backup overwrite
 - [x] Opsi 2: export `DATA_VERKOM_...TOTAL.xlsx` (2 sheet) + backup overwrite
-- [x] `windows\` `RUN_WINDOWS.bat` `BUILD_EXE.bat` siap upload YouTube
+- [x] Distribusi: `.exe` dari GitHub Releases (build otomatis GitHub Actions)
 
 ## Checklist V3.2 (Opsi 3 - Riwayat Bansos)
 

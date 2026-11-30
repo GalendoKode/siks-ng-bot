@@ -22,8 +22,7 @@ logs/*
 checkpoint.db
 state.json
 
-# Windows deprecated - Drive terpisah, jangan push ke GitHub
-windows/
+# Distribusi lama (sudah digantikan GitHub Releases)
 SIKSNG_Bot_Windows*.zip
 SIKS-NG.zip
 

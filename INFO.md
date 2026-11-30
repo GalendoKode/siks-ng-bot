@@ -191,12 +191,14 @@ main_new.py (entry point - dispatcher menu [1] Data Warga / [2] Verifikasi Komit
 ## Struktur File Proyek
 
 ```
-SIKS-NG/                          # Root (Linux/dev)
-├── main_new.py                   # Entry point utama
+SIKS-NG/                          # Satu-satunya sumber kode
+├── main_new.py                   # Entry point utama (+bootstrap path untuk .exe)
 ├── config.yaml                   # Konfigurasi bot
 ├── selectors.yaml                # Selector CSS/XPath terpusat
 ├── requirements.txt              # Daftar Python package
-├── README.md, README_LAUNCHING.md, README_WINDOWS.md, TUTORIAL.md, PRD_SIKSNG_BOT_V2.md
+├── CHANGELOG.md                  # Riwayat versi
+├── README.md, README_LAUNCHING.md, TUTORIAL.md, PRD_SIKSNG_BOT_V2.md
+├── start_chrome.bat / .sh        # Helper Chrome Windows / Linux
 ├── src/                          # Source modules
 │   ├── __init__.py
 │   ├── browser.py                # BrowserManager (CDP connect)
@@ -206,26 +208,18 @@ SIKS-NG/                          # Root (Linux/dev)
 │   ├── parsers_riwayat.py        # Opsi 3 Riwayat Bansos: dialog detail + 8 tab program (V3.2)
 │   ├── scraper_riwayat.py        # Opsi 3 Riwayat Bansos (V3.2)
 │   ├── parsers_v2.py             # Parser dialog row-click
-│   └── storage.py                # Excel/CSV/checkpoint (+ save_komitmen)
-├── scripts/                      # Helper build
-│   ├── BUILD_EXE.bat             # Build .exe Windows
-│   ├── start_chrome.bat          # Helper Chrome Windows
-│   └── start_chrome.sh           # Helper Chrome Linux
-├── windows/                      # Windows distribution copy
-│   ├── main_new.py
-│   ├── src/                      # browser.py, parsers_v2.py, storage.py
-│   ├── BUILD_EXE.bat, RUN_WINDOWS.bat, start_chrome.bat
-│   ├── config.yaml, selectors.yaml, requirements.txt
-│   └── output/, logs/            # Hasil scrape
+│   └── storage.py                # Excel/checkpoint (+ save_komitmen)
 ├── legacy/                       # File legacy (Selenium V10)
 │   ├── ROBOT_FINAL_V10.py
 │   └── main.py
-├── output/                       # Hasil Excel/CSV/checkpoint
-├── logs/                         # Bot log + error screenshots
+├── output/                       # Hasil Excel/checkpoint (jangan push)
+├── logs/                         # Bot log + error screenshots (jangan push)
 ├── inspector.py                  # Audit selector
 ├── .github/                      # CI/CD GitHub Actions
-│   └── workflows/ci.yml
-└── venv/                         # Python virtual environment
+│   └── workflows/
+│       ├── ci.yml                # Cek syntax + PII tiap push
+│       └── build-release.yml     # Build .exe Windows saat tag v*
+└── venv/                         # Python virtual environment (tidak di-push)
 ```
 
 ---
@@ -237,9 +231,11 @@ SIKS-NG/                          # Root (Linux/dev)
 - `bash start_chrome.sh` (buka Chrome port 9222)
 
 ### Windows (Pengikut)
-- **Exe**: `dist\SIKSNG_Bot_V3.exe` (PyInstaller `--onefile`) + `start_chrome.bat` + `config.yaml` + `selectors.yaml`
-- **RUN_WINDOWS.bat**: venv + `python main_new.py` (tanpa exe)
-- ZIP: `SIKSNG_Bot_Windows_Matang.zip` (~90MB dengan exe, ~5MB tanpa exe)
+- **Satu file exe**: unduh `SIKSNG_Bot_V3.exe` dari halaman **GitHub Releases**
+- Dibangun otomatis oleh GitHub Actions di mesin `windows-latest` saat tag `v*` di-push — creator tidak perlu perangkat Windows
+- Tidak butuh Python, `pip`, atau `venv`
+- `config.yaml` + `selectors.yaml` disalin otomatis ke samping `.exe` saat pertama dijalankan (bisa diedit tanpa rebuild)
+- **Update**: unduh `.exe` baru, timpa yang lama. `output/`, `logs/`, dan config tidak tersentuh
 
 ---
 
