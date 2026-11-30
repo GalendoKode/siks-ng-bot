@@ -5,7 +5,7 @@
 loading:
   xpaths:
     - "//*[contains(text(), 'memroses') or contains(text(), 'memuat')]"
-    - "//*[contains(text(), 'Loading') or contains(text(), 'loading')]"
+    - "//*[contains(text(), 'Sedang memuat')]"
   timeout_ms: 15000
 
 # Tabel daftar warga - pagination (ROBOT_FINAL_V10.py:170, 241) - V2.1 NEW UI 2026: klik row bukan button

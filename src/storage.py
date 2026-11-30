@@ -40,8 +40,6 @@ def save_output(hasil_utama, hasil_anggota, suffix=None, overwrite_backup=False)
         ts = suffix or datetime.now().strftime("%d%m%Y_%H%M")
         # suffix sudah include total rows jika dari main (misal 31082026_2253_100)
         excel_path = f"{OUTPUT_DIR}/{CFG['storage']['excel_filename'].replace('.xlsx', f'_{ts}.xlsx')}"
-        csv_utama = f"{OUTPUT_DIR}/{CFG['storage']['csv_utama'].replace('.csv', f'_{ts}.csv')}"
-        csv_anggota = f"{OUTPUT_DIR}/{CFG['storage']['csv_anggota'].replace('.csv', f'_{ts}.csv')}"
     with pd.ExcelWriter(excel_path, engine="xlsxwriter") as writer:
         pd.DataFrame(hasil_utama).to_excel(writer, sheet_name=CFG["storage"]["excel_sheets"][0], index=False)
         pd.DataFrame(hasil_anggota).to_excel(writer, sheet_name=CFG["storage"]["excel_sheets"][1], index=False)

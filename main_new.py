@@ -9,8 +9,29 @@ Flag test: --test3 / --test20 + --opsi2/--opsi3 (tanpa menu) untuk uji cepat.
 """
 import asyncio
 import sys
+import os
+import shutil
+from pathlib import Path
 from rich.console import Console
 from loguru import logger
+
+# --- Bootstrap path: agar .exe bekerja dari folder mana pun ---
+if getattr(sys, "frozen", False):
+    base_dir = Path(sys.executable).parent
+    bundle_dir = Path(getattr(sys, "_MEIPASS", base_dir))
+    # config/selectors dibundel di dalam exe; salin ke samping exe sekali
+    # supaya user bisa edit tanpa rebuild.
+    for fname in ("config.yaml", "selectors.yaml"):
+        target = base_dir / fname
+        if not target.exists():
+            src = bundle_dir / fname
+            if src.exists():
+                shutil.copy2(src, target)
+else:
+    base_dir = Path(__file__).parent
+os.chdir(base_dir)
+(base_dir / "logs").mkdir(exist_ok=True)
+(base_dir / "output").mkdir(exist_ok=True)
 
 console = Console()
 logger.add("logs/bot_{time:YYYYMMDD}.log", rotation="10 MB")

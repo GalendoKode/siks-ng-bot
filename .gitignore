@@ -49,3 +49,6 @@ playwright/.cache/
 
 # Flashdisk Arjuna artefact
 /media/kaper/ARJUNA/*
+
+# Lock files (LibreOffice/Office)
+.~lock.*#

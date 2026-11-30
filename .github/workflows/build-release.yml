@@ -1,0 +1,43 @@
+name: Build & Release Windows EXE
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install pyinstaller
+
+    - name: Build EXE
+      run: pyinstaller --onefile --console --name SIKSNG_Bot_V3 --add-data "config.yaml;." --add-data "selectors.yaml;." --add-data "src;src" main_new.py
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: exe
+        path: dist/SIKSNG_Bot_V3.exe
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: exe
+
+    - uses: softprops/action-gh-release@v2
+      with:
+        files: SIKSNG_Bot_V3.exe
