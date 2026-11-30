@@ -2,7 +2,7 @@
 
 ## Deskripsi Proyek
 
-Bot otomatis scraping data kemasyarakatan dari website **SIKS-NG** (Sistem Informasi Kesejahteraan Sosial Next Generation) milik Kemensos RI — `https://siks.kemensos.go.id`. **V3.2** punya 3 opsi scraping via menu (`[1]` Data Warga: seluruh KK + Anggota + Bantuan; `[2]` Verifikasi Komitmen PKH: `bnba-pendamping-verifikasi-komitmen` 243 row; `[3]` Riwayat Bansos: `data-bnba-dtsen` per-program) secara otomatis via Chrome DevTools Protocol (CDP).
+Bot otomatis scraping data kemasyarakatan dari website **SIKS-NG** (Sistem Informasi Kesejahteraan Sosial Next Generation) milik Kemensos RI — `https://siks.kemensos.go.id`. **V3.3** punya 3 opsi scraping via menu (`[1]` Data Warga: seluruh KK + Anggota + Bantuan; `[2]` Verifikasi Komitmen PKH: `bnba-pendamping-verifikasi-komitmen` 243 row; `[3]` Riwayat Bansos: `data-bnba-dtsen` per-program) secara otomatis via Chrome DevTools Protocol (CDP).
 
 ---
 
@@ -256,6 +256,7 @@ SIKS-NG/                          # Root (Linux/dev)
 
 ## Versi
 
+- **V3.3** (30 November 2026): Perbaikan stabilitas & distribusi Windows. (1) Timeout loading 15 detik per KK hilang — selector `contains(text(),'loading')` false-positive ke ikon `downloading` yang selalu ada di halaman; diganti `Sedang memuat`, terukur 15.000 ms → 20–70 ms per KK. (2) Crash export Excel (`KeyError: 'csv_utama'`) diperbaiki — sisa baris CSV yang terlewat saat commit `212f9a7`. (3) `main_new.py` bootstrap path: `.exe` bisa dijalankan dari folder mana pun, membuat `logs/` + `output/`, dan menyalin `config.yaml` + `selectors.yaml` ke samping `.exe` sekali agar bisa diedit tanpa build ulang. (4) Build `.exe` otomatis via GitHub Actions di `windows-latest` saat push tag `v*`; hasilnya dilampirkan ke GitHub Release. (5) Bersihkan PII (NIK + nama warga) dari dokumentasi sehingga CI lulus; CI dipindah ke Python 3.12.
 - **V3.2** (27 September 2026): Opsi baru `[3]` Riwayat Bansos (`/data-bnba-dtsen`) — klik baris KK → dialog "Informasi Keluarga" → "Lihat Riwayat Bansos" → 8 tab program (PKH, SEMBAKO, PBI, YAPI, BLTS KESRA, ATENSI, PPSE, RST). Output `DATA_RIWAYAT_*.xlsx` 2 sheet ("Data Utama" 1 baris/KK + "Riwayat Bansos" 1 baris per program). Tahan dialog virtualized (reset scroll ke atas), mengganti banyak tab dengan auto-dismiss alert "Terjadi kesalahan pada server" + retry, dan penutupan dialog via tombol X/button. Flag: `--opsi3`/`--riwayat`, `--test3`, `--test20`, `--resume` (checkpoint `state_riwayat.json`)
 - **V3.1** (5 September 2026): Menu opsi `[1]` Data Warga / `[2]` Verifikasi Komitmen PKH / `[0]` Keluar; Opsi 2 (DataGrid scroll vertikal+horizontal penuh, unmask NIK/NoKK hover, modal komponen + laporan SEKOLAH/LANSIA via Batal, auto next page tanpa captcha dengan verifikasi halaman); modul baru `dialog.py`, `scraper_warga.py`, `scraper_komitmen.py`; output `DATA_VERKOM_*.xlsx` (2 sheet)
 - **V2.2** (31 Agustus 2026): Dialog row-click (`MuiDialog-root`), hover NIK 16 digit, Total Bantuan Tahun Ini Rp card, jeda captcha per 100 row + halaman terakhir auto selesai, export 1 file `DDMMYYYY_HHMM_TOTAL.xlsx`, 1 backup overwrite, `Skip row` dialog interceptor, `input()` pause di akhir

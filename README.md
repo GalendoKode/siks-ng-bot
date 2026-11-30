@@ -1,8 +1,8 @@
-# SIKS-NG Bot V2.2 - DesaAI
+# SIKS-NG Bot V3.3 - DesaAI
 
 **Bot Automation Scraping SIKS-NG (Sistem Informasi Kesejahteraan Sosial Next Generation) - Playwright Python**
 
-[![Versi](https://img.shields.io/badge/versi-2.2-blue)]() [![Playwright](https://img.shields.io/badge/playwright-1.62.0-green)]() [![Python](https://img.shields.io/badge/python-3.10%2B-yellow)]() [![Lisensi](https://img.shields.io/badge/lisensi-MIT-lightgrey)]()
+[![Versi](https://img.shields.io/badge/versi-3.3-blue)]() [![Playwright](https://img.shields.io/badge/playwright-1.62.0-green)]() [![Python](https://img.shields.io/badge/python-3.12%2B-yellow)]() [![Lisensi](https://img.shields.io/badge/lisensi-MIT-lightgrey)]()
 
 > **Bahasa Indonesia** - Untuk operator desa, pendamping PKH, pegiat DesaAI. Bot ini menggantikan `ROBOT_FINAL_V10.py` (Selenium) yang sudah usang karena tampilan SIKS-NG berubah drastis 2026.
 
@@ -17,7 +17,7 @@
 
 ---
 
-## ✨ Fitur V2.2 (31 Agustus 2026)
+## ✨ Fitur V3.3 (30 November 2026)
 
 - **Attach Chrome** `127.0.0.1:9222` - login manual, bot `connect_over_cdp` tidak perlu `headless`
 - **New UI Dialog Row-Click**: Klik `table tbody tr` langsung buka `MuiDialog-root` (bukan `Lihat Detail` button lama)
@@ -26,7 +26,7 @@
   - `Anggota Keluarga`: `Nama Lengkap`, `Hubungan`, `NIK 16 digit` hover `300ms` `32**************` `AKTIF`, `Pekerjaan Utama`
   - `Bantuan`: `Total Bantuan Tahun Ini Rp` `Total Sembako Rp` `Total PKH Rp` (card `Rp 1.800.000`) + DataGrid `Program Bansos Aktif` `PBI JKN AGUSTUS 2026` `PBI` `SEMBAKO JUL-SEPT Rp 600.000`
 - **Pagination Captcha**: Tiap `100 rows` halaman butuh captcha matematika -> bot jeda `Sudah terexport 100 row ... pindahkan ke halaman berikutnya (selesaikan captcha) tekan ENTER`
-- **Storage**: `output/DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx` 2 sheet `Data Utama` `Anggota Keluarga` + `CSV` (1 file final + `1 backup overwrite` tiap halaman `DATA_WARGA_V2_backup.xlsx` agar crash tidak hilang)
+- **Storage**: `output/DATA_WARGA_V2_DDMMYYYY_HHMM_TOTAL.xlsx` 2 sheet `Data Utama` `Anggota Keluarga` (1 file final + `1 backup overwrite` tiap halaman `DATA_WARGA_V2_backup.xlsx` agar crash tidak hilang)
 - **Resume**: `state.json` `checkpoint.db` tiap row -> `python main_new.py --resume`
 - **Selector Terpusat**: `selectors.yaml` edit jika web berubah, `inspector.py` dump `dialog.html` `png`
 
