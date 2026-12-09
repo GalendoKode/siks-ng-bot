@@ -15,80 +15,106 @@ async def wait_loading_hidden(page, timeout=15000):
         except:
             pass
 
-async def ambil_data_header_new(page):
-    """Ambil header dari dialog - NEW UI 2026-08-30 dialog p indices"""
-    dialog = page.locator(SEL["header"]["dialog_selector"]).first
-    data = {}
-    try:
-        ps = dialog.locator("p")
-        # p0 Nama Kepala, p1 No KK (masked need hover), p2 Prov, p3 Kab, p4 Kec, p5 Kelurahan, p6 Alamat, p7 RT, p8 RW
-        if await ps.count() >= 9:
-            data["Nama Kepala"] = (await ps.nth(0).inner_text()).strip()
-            # No KK hover to unmask
-            no_kk_loc = ps.nth(1)
-            try:
-                await no_kk_loc.hover()
-                await page.wait_for_timeout(400)
-            except:
-                pass
-            data["No KK"] = (await no_kk_loc.inner_text()).strip()
-            prov = (await ps.nth(2).inner_text()).strip()
-            kab = (await ps.nth(3).inner_text()).strip()
-            kec = (await ps.nth(4).inner_text()).strip()
-            kel = (await ps.nth(5).inner_text()).strip()
-            alamat = (await ps.nth(6).inner_text()).strip()
-            rt = (await ps.nth(7).inner_text()).strip()
-            rw = (await ps.nth(8).inner_text()).strip()
-            data["Alamat"] = f"{alamat}, {kel}, {kec}, {kab}, {prov} RT{rt}/RW{rw}"
-            data["Provinsi"] = prov
-            data["Kabupaten"] = kab
-            data["Kecamatan"] = kec
-            data["Kelurahan"] = kel
-            data["RT"] = rt
-            data["RW"] = rw
-        else:
-            data["No KK"] = "-"
-            data["Nama Kepala"] = "-"
-            data["Alamat"] = "-"
-    except:
-        data["No KK"] = data.get("No KK","-")
-        data["Nama Kepala"] = data.get("Nama Kepala","-")
-        data["Alamat"] = "-"
-    # Desil - NASIONAL h4
-    data["Desil"] = "-"
-    for xp in SEL["header"]["desil"]:
+def _bersih(txt):
+    """Rapikan teks: nbsp -> spasi, strip, jangan None."""
+    return (txt or "").replace("\xa0", " ").strip()
+
+
+async def _ambil_xpath(dialog, xpaths, validator=None):
+    """Ambil teks pertama yang lolos validator dari daftar xpath (fallback berurutan)."""
+    for xp in xpaths or []:
         try:
             loc = dialog.locator(f"xpath={xp}")
-            if await loc.count()>0:
-                txt = await loc.first.inner_text()
-                if txt.strip().isdigit():
-                    data["Desil"] = txt.strip()
-                    break
-        except:
+            n = await loc.count()
+        except Exception:
             continue
-    # Total Bantuan Tahun Ini card - simpan sebagai string Rp
-    try:
-        total_loc = dialog.locator("xpath=//*[contains(text(), 'Total Bantuan Tahun Ini')]/following::h4[1]")
-        if await total_loc.count()>0:
-            data["Total Bantuan Tahun Ini"] = (await total_loc.first.inner_text()).strip().replace("\xa0"," ")
-        else:
-            data["Total Bantuan Tahun Ini"] = "-"
-    except:
-        data["Total Bantuan Tahun Ini"] = "-"
-    try:
-        sembako_loc = dialog.locator("xpath=//*[contains(text(), 'Sembako')]/following::p[1]")
-        # lebih spesifik: cari Sembako di dalam card yang sama
-        # ambil p setelah span Sembako di dalam dialog
-        sembako_candidates = dialog.locator("p.css-xalyus")
-        if await sembako_candidates.count() >= 2:
-            data["Total Sembako"] = (await sembako_candidates.nth(0).inner_text()).strip().replace("\xa0"," ")
-            data["Total PKH"] = (await sembako_candidates.nth(1).inner_text()).strip().replace("\xa0"," ")
-        else:
-            data["Total Sembako"] = "-"
-            data["Total PKH"] = "-"
-    except:
-        data["Total Sembako"] = "-"
-        data["Total PKH"] = "-"
+        for i in range(min(n, 5)):
+            try:
+                txt = _bersih(await loc.nth(i).inner_text())
+            except Exception:
+                continue
+            if txt and (validator is None or validator(txt)):
+                return txt
+    return None
+
+
+async def ambil_data_header_new(page):
+    """Header dialog "Informasi Keluarga" - UI 2026-12.
+
+    Nilai diambil berbasis label (span/p label + sibling <p>), bukan urutan p,
+    supaya tidak pecah saat web menambah/menggeser kartu.
+    """
+    dialog = page.locator(SEL["header"]["dialog_selector"]).first
+    H = SEL["header"]
+    fields = H.get("fields", {})
+    data = {}
+
+    async def label_value(label):
+        xp = H["label_span_xpath"].format(label=label)
+        try:
+            loc = dialog.locator(f"xpath={xp}")
+            if await loc.count() == 0:
+                return "-"
+            el = loc.first
+            txt = _bersih(await el.inner_text())
+            if "***" in txt:  # No KK disamarkan -> hover untuk membuka
+                try:
+                    await el.hover()
+                    await page.wait_for_timeout(400)
+                    txt2 = _bersih(await el.inner_text())
+                    if "***" not in txt2:
+                        txt = txt2
+                except Exception:
+                    pass
+            return txt or "-"
+        except Exception:
+            return "-"
+
+    data["Nama Kepala"] = await label_value(fields.get("nama_kepala", "Kepala Keluarga"))
+    data["No KK"] = await label_value(fields.get("no_kk", "No. Kartu Keluarga"))
+    data["Provinsi"] = await label_value(fields.get("provinsi", "Provinsi"))
+    data["Kabupaten"] = await label_value(fields.get("kabupaten", "Kab / Kota"))
+    data["Kecamatan"] = await label_value(fields.get("kecamatan", "Kecamatan"))
+    data["Kelurahan"] = await label_value(fields.get("kelurahan", "Kelurahan"))
+    alamat = await label_value(fields.get("alamat", "Alamat"))
+    rt_rw = await label_value(fields.get("rt_rw", "RT / RW"))
+
+    if "/" in rt_rw:
+        rt, rw = [x.strip() for x in rt_rw.split("/", 1)]
+    else:
+        rt, rw = "-", "-"
+    data["RT"] = rt or "-"
+    data["RW"] = rw or "-"
+    data["Alamat"] = f"{alamat}, {data['Kelurahan']}, {data['Kecamatan']}, {data['Kabupaten']}, {data['Provinsi']} RT{data['RT']}/RW{data['RW']}"
+
+    # Desil Nasional: wajib angka 1-10 (cegah tertukar dgn "Potensi Desil" 1-5)
+    data["Desil"] = await _ambil_xpath(
+        dialog, H.get("desil"), lambda t: t.isdigit() and 1 <= int(t) <= 10
+    ) or "-"
+    # Potensi Desil: rentang, mis. "1-5"
+    data["Potensi Desil"] = await _ambil_xpath(
+        dialog,
+        H.get("potensi_desil"),
+        lambda t: bool(re.fullmatch(r"\d+\s*[-\u2013]\s*\d+", t)) or t.isdigit(),
+    ) or "-"
+    # Status Perlinsos: teks bebas, tapi bukan sub-judul kartu
+    data["Status Perlinsos"] = await _ambil_xpath(
+        dialog,
+        H.get("status_perlinsos"),
+        lambda t: not t.lower().startswith("status kelayakan"),
+    ) or "-"
+
+    # Total bantuan card (nilai harus berawalan Rp)
+    def _rupiah(t):
+        return t.replace(" ", "").lower().startswith("rp")
+
+    data["Total Bantuan Tahun Ini"] = await _ambil_xpath(
+        dialog, H.get("total_bantuan"), _rupiah
+    ) or "-"
+    data["Total Sembako"] = await _ambil_xpath(dialog, H.get("total_sembako"), _rupiah) or "-"
+    data["Total PKH"] = await _ambil_xpath(dialog, H.get("total_pkh"), _rupiah) or "-"
+    data["Total PBI"] = await _ambil_xpath(dialog, H.get("total_pbi"), _rupiah) or "-"
+
     data["NIK Kepala"] = "-"
     return data
 
@@ -152,29 +178,45 @@ async def ambil_anggota_keluarga_new(page, no_kk_induk, nama_kepala_induk):
         print(f"(ERROR ANGGOTA NEW: {e}) ", end="")
     return list_anggota
 
-async def ambil_bansos_dialog(page):
-    """Bansos di dialog: DataGrid PBI JKN etc."""
+async def _sel_grid(row, field):
+    """Teks sel DataGrid berdasarkan data-field (kosong bila tidak ada)."""
     try:
-        dialog = page.locator(SEL["header"]["dialog_selector"])
-        # DataGrid cells
-        bansos_texts = []
-        # Cari grid Program Bansos Aktif
-        grid = dialog.locator("div.MuiDataGrid-virtualScroller")
-        if await grid.count()>0:
-            rows = dialog.locator("div.MuiDataGrid-row")
-            n = await rows.count()
-            for i in range(n):
-                row = rows.nth(i)
-                try:
-                    periode = await row.locator("div[data-field='periode'] p").first.inner_text() if await row.locator("div[data-field='periode']").count()>0 else ""
-                    program = await row.locator("div[data-field='program'] p").first.inner_text() if await row.locator("div[data-field='program']").count()>0 else ""
-                    nilai = await row.locator("div[data-field='nilai'] p").first.inner_text() if await row.locator("div[data-field='nilai']").count()>0 else "-"
-                    status = await row.locator("div[data-field='statusTransaksi'] span").first.inner_text() if await row.locator("div[data-field='statusTransaksi']").count()>0 else ""
-                    bansos_texts.append(f"[{periode}] {program} - Rp {nilai} | {status}")
-                except:
-                    continue
-        if not bansos_texts:
-            return "-"
-        return " | ".join(bansos_texts)
+        loc = row.locator(f"[data-field='{field}']")
+        if await loc.count() == 0:
+            return ""
+        return _bersih(await loc.first.inner_text())
+    except Exception:
+        return ""
+
+
+async def ambil_bansos_dialog(page):
+    """Bansos di dialog: DataGrid "Program Bansos Aktif".
+
+    Field: periode / program / nilai / statusTransaksi.
+    Baris PBI biasanya tanpa periode, dan statusnya berisi keterangan panjang.
+    Grid kosong menampilkan "Belum Ada Data" (tanpa .MuiDataGrid-row) -> "-".
+    """
+    try:
+        dialog = page.locator(SEL["header"]["dialog_selector"]).first
+        rows = dialog.locator(".MuiDataGrid-row")
+        n = await rows.count()
+        hasil = []
+        for i in range(n):
+            row = rows.nth(i)
+            periode = await _sel_grid(row, "periode")
+            program = await _sel_grid(row, "program")
+            nilai = await _sel_grid(row, "nilai")
+            status = await _sel_grid(row, "statusTransaksi")
+            if not (program or nilai):
+                continue
+            bagian = program or "-"
+            if nilai:
+                bagian += f" - {nilai}" if nilai.lower().startswith("rp") else f" - Rp {nilai}"
+            if periode:
+                bagian = f"[{periode}] {bagian}"
+            if status:
+                bagian += f" | {status}"
+            hasil.append(bagian)
+        return " | ".join(hasil) if hasil else "-"
     except Exception as e:
         return f"Error: {e}"

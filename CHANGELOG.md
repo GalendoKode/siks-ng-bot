@@ -3,6 +3,35 @@
 Semua perubahan penting pada proyek ini dicatat di sini.
 Format tanggal: `YYYY-MM-DD`.
 
+## [v3.5] - 2026-12-09
+
+### Diperbaiki
+- **Desil kembali terisi (sebelumnya selalu `-`).** Web SIKS-NG (versi 22.0.0)
+  memindahkan desil ke kartu **"Desil Nasional"** dengan angka di `<p>` **sebelum**
+  label, bukan `<h4>` sesudah label. Selector lama
+  `//*[contains(text(),'NASIONAL')]/following::h4[1]` tidak menemukan apa pun.
+  Selector baru berbasis label, dan nilainya divalidasi angka **1–10** supaya tidak
+  tertukar dengan kartu **"Potensi Desil"** (`1-5` / `6-10`) yang persis di sebelahnya.
+- **Header KK dibaca berbasis label, bukan urutan `p`.** `ambil_data_header_new`
+  sebelumnya mengambil `p` ke-0…8, sehingga setiap penambahan kartu menggeser semua
+  field. Kini nilai diambil dari `<span>` label + `<p>` sibling: Kepala Keluarga,
+  No. Kartu Keluarga, Provinsi, Kab/Kota, Kecamatan, Kelurahan, Alamat, RT/RW.
+- **Catatan penting soal teks label:** di DOM mentah label berbentuk Title Case
+  (`Desil Nasional`, `Kepala Keluarga`), sedangkan di layar tampil uppercase karena
+  CSS `text-transform`. XPath yang ditulis uppercase akan gagal.
+- **Format kolom `Bansos` dirapikan.** Tidak lagi `Rp Rp 84.000` (nilai grid sudah
+  memuat `Rp`) dan tidak lagi menampilkan `[]` untuk baris PBI yang tanpa periode.
+
+### Ditambahkan
+- Kolom **Potensi Desil** (rentang, mis. `1-5` / `6-10`).
+- Kolom **Status Perlinsos** (`Sudah Pendaftaran` / `Belum Pendaftaran`).
+- Kolom **Total PBI** (melengkapi Total Sembako & Total PKH).
+- Ketiga kolom ikut tertulis di sheet Excel Opsi 1.
+
+### Catatan
+- Opsi 3 (Riwayat Bansos) memakai fungsi header yang sama, sehingga perbaikan
+  pembacaan header/desil ikut berlaku di sana.
+
 ## [v3.4] - 2026-11-30
 
 ### Ditambahkan

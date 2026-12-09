@@ -1,4 +1,4 @@
-# Tutorial Bot SIKS-NG V3.4 - Dari Nol Sampai Launching
+# Tutorial Bot SIKS-NG V3.5 - Dari Nol Sampai Launching
 
 > **V3.3 Update 30 November 2026** - Menu opsi: `[1] Data Warga (KK + Anggota + Bantuan)` + `[2] Verifikasi Komitmen PKH` + `[3] Riwayat Bansos` (`data-bnba-dtsen`: klik baris KK → "Informasi Keluarga" → "Lihat Riwayat Bansos" → 8 tab program) via Chrome Port `9222`. **Opsi 2 auto next page tanpa captcha**, Opsi 1 & 3 tetap jeda captcha per halaman. V3.3 memperbaiki timeout loading 15 detik/KK, crash export Excel, dan menambahkan build `.exe` otomatis via GitHub Actions.
 
@@ -89,8 +89,8 @@ pause
 **Opsi C - Build `.exe` Sendiri (untuk Creator):**
 - Buat tag versi dan push dari Linux — **tidak perlu perangkat Windows:**
   ```bash
-  git tag v3.4
-  git push origin v3.4
+  git tag v3.5
+  git push origin v3.5
   ```
 - GitHub Actions menyalakan mesin `windows-latest`, install dependency, build `.exe`, lalu melampirkannya ke GitHub Release
 - Pantau: `gh run list --workflow=build-release.yml`
@@ -259,8 +259,8 @@ Detail SEKOLAH: Data Sekolah / SMP AL MUTTAQIN / Kelas 7 | Tanggal 01/08/2026
 **Kapan Buat .exe?**
 - Setiap ada perubahan yang perlu dirasakan pengguna Windows:
   ```bash
-  git tag v3.4
-  git push origin v3.4
+  git tag v3.5
+  git push origin v3.5
   ```
 - Build berjalan ±2 menit di mesin GitHub, hasilnya otomatis terlampir di Release.
 

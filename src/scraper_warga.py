@@ -123,11 +123,14 @@ async def run():
                 "RT": header.get("RT","-"),
                 "RW": header.get("RW","-"),
                 "Desil": header.get("Desil","-"),
+                "Potensi Desil": header.get("Potensi Desil","-"),
+                "Status Perlinsos": header.get("Status Perlinsos","-"),
                 "Total Bantuan Tahun Ini": header.get("Total Bantuan Tahun Ini","-"),
                 "Total Sembako": header.get("Total Sembako","-"),
                 "Total PKH": header.get("Total PKH","-"),
+                "Total PBI": header.get("Total PBI","-"),
             }
-            print(f"{data_utama['Nama Kepala']} (Desil {data_utama['Desil']}) -> ", end="")
+            print(f"{data_utama['Nama Kepala']} (Desil {data_utama['Desil']}, Potensi {data_utama['Potensi Desil']}, Perlinsos {data_utama['Status Perlinsos']}) -> ", end="")
 
             # anggota new
             anggota = await ambil_anggota_keluarga_new(page, data_utama["No KK"], data_utama["Nama Kepala"])

@@ -1,8 +1,8 @@
-# SIKS-NG Bot V3.4 - DesaAI
+# SIKS-NG Bot V3.5 - DesaAI
 
 **Bot Automation Scraping SIKS-NG (Sistem Informasi Kesejahteraan Sosial Next Generation) - Playwright Python**
 
-[![Versi](https://img.shields.io/badge/versi-3.4-blue)]() [![Playwright](https://img.shields.io/badge/playwright-1.62.0-green)]() [![Python](https://img.shields.io/badge/python-3.12%2B-yellow)]() [![Lisensi](https://img.shields.io/badge/lisensi-MIT-lightgrey)]()
+[![Versi](https://img.shields.io/badge/versi-3.5-blue)]() [![Playwright](https://img.shields.io/badge/playwright-1.62.0-green)]() [![Python](https://img.shields.io/badge/python-3.12%2B-yellow)]() [![Lisensi](https://img.shields.io/badge/lisensi-MIT-lightgrey)]()
 
 > **Bahasa Indonesia** - Untuk operator desa, pendamping PKH, pegiat DesaAI. Bot ini menggantikan `ROBOT_FINAL_V10.py` (Selenium) yang sudah usang karena tampilan SIKS-NG berubah drastis 2026.
 
@@ -17,7 +17,12 @@
 
 ---
 
-## ✨ Fitur V3.4 (30 November 2026)
+## ✨ Fitur V3.5 (9 Desember 2026)
+- **Desil Nasional terisi kembali** - selector baru mengikuti kartu "Desil Nasional" (angka 1–10 di `<p>` sebelum label, bukan `h4`). Sebelumnya kolom ini selalu kosong setelah pembaruan tampilan SIKS-NG
+- **Potensi Desil** - rentang kesejahteraan per KK (`1-5` / `6-10`) dari kartu "Potensi Desil"
+- **Status Perlinsos** - status kelayakan program perlindungan sosial (`Sudah Pendaftaran` / `Belum Pendaftaran`)
+- **Total PBI** - melengkapi Total Sembako & Total PKH pada kartu Total Bantuan Tahun Ini
+- **Header dibaca berbasis label** - tidak lagi bergantung urutan elemen, jadi tahan saat SIKS menambah kartu baru
 
 - **Auto-launch Chrome** - bot membuka Chrome sendiri di port `9222` dengan profil terpisah (`%LOCALAPPDATA%\SIKS-NG\chrome-profile`), lalu langsung ke halaman SIKS. Cukup 1 file `.exe`, tanpa `start_chrome.bat`
 - **Pesan error jelas** - jika Chrome tidak terpasang, bot menampilkan langkah perbaikan (bukan `ECONNREFUSED` mentah)
@@ -147,7 +152,7 @@ Baca `CONTRIBUTING.md` `CODE_OF_CONDUCT.md`.
 - **Branch:** `main` protected <- `dev` <- `feature/*` `fix/selector-*`
 - **Issue:** Label `bug` `selector-update` `enhancement` `windows` - template minta `inspector.py` html/png + `selectors.yaml` versi
 - **PR:** `feat:` `fix(selector):` `docs:` - update `selectors.yaml` + `PRD` `CHANGELOG.md` + test `--test3`
-- **Rilis:** `git tag v3.4` lalu `git push origin v3.4` -> GitHub Actions build `.exe` otomatis dan lampirkan ke Release
+- **Rilis:** `git tag v3.5` lalu `git push origin v3.5` -> GitHub Actions build `.exe` otomatis dan lampirkan ke Release
 
 **Windows Build `exe`:** Otomatis lewat GitHub Actions (`.github/workflows/build-release.yml`) di mesin `windows-latest` — **tidak perlu laptop Windows**. Hasil `.exe` (~69 MB) terlampir di GitHub Release. Pengguna cukup unduh dan jalankan (butuh `VC Redist 2015-2022` jika `api-ms-win...dll missing`).
 

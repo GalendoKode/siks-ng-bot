@@ -19,9 +19,24 @@ table:
     - "button:has-text('>')"
   detail_dialog_selector: "div.MuiDialog-root.MuiModal-root"  # NEW detail sekarang dialog modal
 
-# Header detail - NEW UI: dialog "Informasi Keluarga" (V10 obsolete)
+# Header detail - UI 2026-12: card "Informasi Keluarga" (label + nilai bersebelahan)
+# PENTING: teks label di DOM mentah adalah Title Case ("Kepala Keluarga"),
+# sedangkan yang tampil di layar uppercase karena CSS text-transform.
+# XPath membaca DOM mentah -> jangan pakai uppercase.
 header:
   dialog_selector: "div.MuiDialog-root.MuiModal-root"
+  # nilai = <p> sibling sesudah <span> label
+  label_span_xpath: "//span[normalize-space()='{label}']/following-sibling::p[1]"
+  fields:
+    nama_kepala: "Kepala Keluarga"
+    no_kk: "No. Kartu Keluarga"
+    provinsi: "Provinsi"
+    kabupaten: "Kab / Kota"
+    kecamatan: "Kecamatan"
+    kelurahan: "Kelurahan"
+    alamat: "Alamat"
+    rt_rw: "RT / RW"
+  # --- key lama (dipakai main.py + src/parsers.py, jangan dihapus) ---
   no_kk:
     - "//*[contains(text(), 'NO. KARTU KELUARGA')]/following::*[1]//p"
     - "//*[contains(text(), 'NO. KARTU KELUARGA')]/parent::*//p"
@@ -31,10 +46,26 @@ header:
   alamat:
     - "//*[contains(text(), 'ALAMAT')]/following::*[1]//p"
     - "//span[contains(text(), 'ALAMAT')]/following::p[1]"
+  # --- kartu statistik dialog (UI 2026-12) ---
+  # Desil: angka ada di <p> SEBELUM label "Desil Nasional" (bukan h4 setelahnya).
+  # Card sebelahnya "Potensi Desil" berisi rentang (mis. "1-5") -> harus divalidasi digit.
   desil:
+    - "//p[normalize-space()='Desil Nasional']/parent::div/preceding-sibling::div[1]//p"
     - "//*[contains(text(), 'NASIONAL')]/following::h4[1]"
-    - "//h6[contains(text(), 'NASIONAL')]/following::h4[1]"
     - "//*[contains(text(), 'Peringkat Kesejahteraan')]/following::h4[1]"
+  potensi_desil:
+    - "//p[normalize-space()='Potensi Desil']/parent::div/preceding-sibling::div[1]//*[self::h6 or self::p]"
+  status_perlinsos:
+    - "//p[normalize-space()='Status Perlinsos']/parent::div/following-sibling::div//p"
+  total_bantuan:
+    - "//p[normalize-space()='Total Bantuan Tahun Ini']/following-sibling::p[1]"
+    - "//*[contains(text(), 'Total Bantuan Tahun Ini')]/following::h4[1]"
+  total_sembako:
+    - "//p[normalize-space()='Sembako']/following-sibling::p[1]"
+  total_pkh:
+    - "//p[normalize-space()='PKH']/following-sibling::p[1]"
+  total_pbi:
+    - "//p[normalize-space()='PBI']/following-sibling::p[1]"
 
 # Anggota keluarga - NEW UI: tiap anggota adalah MuiTableRow-hover dengan div Nama/Hubungan/NIK/Pekerjaan/Status
 anggota:

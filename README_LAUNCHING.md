@@ -1,4 +1,4 @@
-# Launching Checklist - SIKS-NG Bot V3.4 (Windows & Linux)
+# Launching Checklist - SIKS-NG Bot V3.5 (Windows & Linux)
 
 ## File Utama
 
@@ -37,8 +37,8 @@ git add .
 git commit -m "feat: deskripsi perubahan"
 git push origin main
 
-git tag v3.4          # ganti nomor versi
-git push origin v3.4
+git tag v3.5          # ganti nomor versi
+git push origin v3.5
 ```
 
 Yang terjadi otomatis:
@@ -50,7 +50,7 @@ Pantau prosesnya:
 ```bash
 gh run list --workflow=build-release.yml --limit 3
 gh run watch <run-id>          # lihat progres real-time
-gh release view v3.4           # cek aset .exe sudah terlampir
+gh release view v3.5           # cek aset .exe sudah terlampir
 ```
 
 Untuk uji coba **tanpa** membuat release (hanya artifact):
